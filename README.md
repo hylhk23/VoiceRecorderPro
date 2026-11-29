@@ -44,6 +44,14 @@ Voice Recorder Pro sits quietly in the system tray and records the conversations
 
 ---
 
+## What's new in 1.1.3
+
+**Fixed:** on Windows 11 the recorder window opened too narrow for its seven menus, so the last menu (**Help**) was hidden behind a **»** button until you widened the window. The window now opens wide enough to show every menu.
+
+The Live Transcript pack is the same as for 1.1.1 and 1.1.2: if you already have it, you do not need to download it again.
+
+Full list of changes: [release notes](https://github.com/hylhk23/VoiceRecorderPro/releases/tag/v1.1.3).
+
 ## What's new in 1.1.2
 
 **Fixed:** on Windows 11 the **Vox** button under the level meters was almost invisible while voice activation was on (white text on the light window). It is now drawn in the normal text colour, and struck through when Vox is off.

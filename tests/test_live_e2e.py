@@ -31,9 +31,11 @@ def source(x16):
         if rate not in cache:
             cache[rate] = soxr.resample(x16, 16000, rate).astype(np.float32)
         sp = cache[rate]
+        src.left = sp.size - (pos + n)                  # samples of the clip not yet handed to the recorder
         idx = pos + np.arange(n)
         x = np.where(idx < sp.size, sp[np.minimum(idx, sp.size - 1)], 0.0)
         return np.repeat(x[:, None], ch, axis=1).astype(np.float32)
+    src.left = 1
     return src
 
 
@@ -44,8 +46,9 @@ def run(qapp, tmp_path, settings, mic, system, seconds, during=None):
     s = Settings()
     s.update({"rec.folder": str(tmp_path / "rec"), "rec.fallback_folder": str(tmp_path / "fb"),
               "vox.enabled": False, "lt.enabled": True, **settings}, save=False)
-    be = FakeBackend(source(mic), realtime=2.0)
-    be.loopback_source = source(system)
+    mic_src, system_src = source(mic), source(system)
+    be = FakeBackend(mic_src, realtime=2.0)
+    be.loopback_source = system_src
     e = Engine(s, be)
     e.start()
     try:
@@ -54,7 +57,12 @@ def run(qapp, tmp_path, settings, mic, system, seconds, during=None):
         assert e.lt_active
         if during:
             during(e)
-        pump(qapp, seconds / 2.0 + 0.5)
+        # 1.1.3: wait until both clips have been played into the recorder, not a fixed time: under load
+        # (the whole suite, the speech model loading) the synthetic devices fall behind the clock and the
+        # end of a sentence was sometimes cut off, which failed the test now and then.
+        playing = [mic_src] + ([system_src] if settings.get("rec.src_system") else [])
+        assert wait_for(qapp, lambda: all(s.left <= 0 for s in playing), seconds + 60)
+        pump(qapp, 0.5)
         e.stop()
         assert wait_for(qapp, lambda: not e.capturing, 10)
         assert wait_for(qapp, lambda: not e.transcriber.writers and not e.transcriber.closing, 60)

@@ -9,7 +9,8 @@ from PySide6.QtCore import QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QInputDialog, QLabel, QMainWindow, QMenu, QMessageBox, QProgressDialog, QPushButton,
-                               QSizePolicy, QSlider, QSplitter, QSystemTrayIcon, QToolButton, QVBoxLayout, QWidget)
+                               QSizePolicy, QSlider, QSplitter, QStyle, QSystemTrayIcon, QToolButton, QVBoxLayout,
+                               QWidget)
 
 from vrp import APP_NAME, __version__, licence, paths, winutil
 from vrp.core.audiofile import UnsupportedFile, probe
@@ -905,13 +906,31 @@ class MainWindow(QMainWindow):
         if mode == "recorder":
             w = (size[0] if size else 0) or self._rec_width or self.rec_panel.sizeHint().width()
             self.setMinimumHeight(0)
-            self.resize(w, self.minimumSizeHint().height())
+            self.resize(max(w, self.menus_width()), self.minimumSizeHint().height())
             QTimer.singleShot(0, self, self._fit_recorder_height)       # cancelled if the window is gone
         else:
             w, h = size or DEFAULT_SIZE[mode]
-            self.resize(w, h)
+            self.resize(max(w, self.menus_width()), h)
         self.transcript_panel.refresh()
         self.update_rolling()
+
+    def menus_width(self) -> int:
+        """The narrowest window that shows every menu, so none is hidden behind the menu bar's » button.
+
+        1.1.3: the recorder alone opened as wide as its content (430 points on Windows 11), but the seven
+        menus of 1.1 need 462 there, because the Windows 11 style gives each menu more room than Fusion.
+        The menu bar places every item, shown or not, one after another; the last one's right edge plus
+        the bar's margins is the width it needs."""
+        mb = self.menuBar()
+        mb.ensurePolished()
+        acts = [a for a in mb.actions() if a.isVisible()]
+        if not acts:
+            return 0
+        st = mb.style()
+        right = max(mb.actionGeometry(a).right() for a in acts)
+        return (right + 1 + st.pixelMetric(QStyle.PM_MenuBarHMargin, None, mb)
+                + st.pixelMetric(QStyle.PM_MenuBarPanelWidth, None, mb)
+                + max(0, st.pixelMetric(QStyle.PM_MenuBarItemSpacing, None, mb)))
 
     def _fit_recorder_height(self) -> None:
         if self._layout_shown == "recorder":

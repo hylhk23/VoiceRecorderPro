@@ -128,3 +128,48 @@ def test_vox_button_is_readable(qapp, ctl, theme):
         finally:
             w.vox_btn.setStyle(None)
     w.setPalette(old_palette)
+
+
+def _wide_menus_style():
+    """Fusion with menu bar items 40 points wider, so the seven menus need more room than the recorder:
+    the case of Qt's Windows 11 style, where they need 462 points and the recorder 430."""
+    from PySide6.QtCore import QSize
+    from PySide6.QtWidgets import QProxyStyle, QStyle
+
+    class WideMenus(QProxyStyle):
+        def sizeFromContents(self, kind, option, size, widget=None):
+            s = super().sizeFromContents(kind, option, size, widget)
+            return s + QSize(40, 0) if kind == QStyle.CT_MenuBarItem else s
+    return WideMenus("Fusion")
+
+
+def test_every_menu_shows_when_the_window_opens(qapp, ctl):
+    """Regression (1.1.3): on Windows 11 the recorder window opened 430 points wide, but the seven menus of 1.1
+    need 462 there, so the last menu was hidden behind the menu bar's » button until the window was widened.
+    Root cause: the recorder alone opened as wide as its content; 1.0 had five menus, which fitted, and View and
+    Transcript were added in 1.1 without checking the width. Missed because the tests run in Fusion, where the
+    seven menus need only 350 points, and the Windows runs were of windows the owner had widened. Now the window
+    opens at least as wide as its menus need, in every layout."""
+    from PySide6.QtWidgets import QToolButton
+    w = ctl.window
+    mb = w.menuBar()
+    ext = mb.findChild(QToolButton, "qt_menubar_ext_button")
+    w.show()
+    mb.setStyle(_wide_menus_style())
+    try:
+        pump(qapp, 0.2)
+        need = max(mb.actionGeometry(a).right() for a in mb.actions() if a.isVisible())
+        assert need > w.rec_panel.sizeHint().width()            # the menus need more room than the recorder
+        w._layout_shown = None
+        w._apply_layout()                                       # open the recorder window again
+        pump(qapp, 0.3)
+        assert not ext.isVisible()
+        assert all(mb.rect().contains(mb.actionGeometry(a)) for a in mb.actions() if a.isVisible())
+        w.resize(w.width() - 12, w.height())                    # the narrowest: a little less hides a menu
+        pump(qapp, 0.3)
+        assert ext.isVisible()
+    finally:
+        mb.setStyle(None)
+        w._layout_shown = None
+        w._apply_layout()
+        pump(qapp, 0.2)
