@@ -44,6 +44,14 @@ Voice Recorder Pro sits quietly in the system tray and records the conversations
 
 ---
 
+## What's new in 1.1.4
+
+**Click a field before the mouse wheel can change it.** A drop-down list, number box, slider or text box now changes with the mouse wheel only after you click it; the clicked field shows bold text and a blue outline. Over any other field the wheel scrolls the page, so scrolling through **Options** no longer changes settings by accident, and the Vox slider no longer moves when the wheel passes over it. The keyboard works as before.
+
+The Live Transcript pack is the same as for 1.1.1 to 1.1.3: if you already have it, you do not need to download it again.
+
+Full list of changes: [release notes](https://github.com/hylhk23/VoiceRecorderPro/releases/tag/v1.1.4).
+
 ## What's new in 1.1.3
 
 **Fixed:** on Windows 11 the recorder window opened too narrow for its seven menus, so the last menu (**Help**) was hidden behind a **»** button until you widened the window. The window now opens wide enough to show every menu.
@@ -145,6 +153,7 @@ Python programs packed into an `.exe` with tools such as PyInstaller are sometim
 - Crash-safe: audio is written to disk every second, and an interrupted recording is recovered on the next start.
 - Timed and scheduled recordings, playback at 50 to 200 % speed with normal pitch, and simple editing (cut, split, join, extract a section).
 - Formats: MP3, WAV and FLAC.
+- A setting changes with the mouse wheel only after you click it, so scrolling never changes one by accident.
 
 > Record meetings only with the participants' knowledge and in line with your organization's policies and local law.
 

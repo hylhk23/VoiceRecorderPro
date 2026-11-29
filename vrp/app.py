@@ -45,9 +45,11 @@ class AppController:
         from vrp.inputs.external import ExternalManager
         from vrp.inputs.hotkeys import HotkeyManager
         from vrp.settings import Settings
+        from vrp.ui import fieldguard
         from vrp.ui.main_window import MainWindow, apply_theme
 
         self.app = app
+        fieldguard.install(app)         # 1.1.4: a field takes the mouse wheel only after it has been clicked
         self.settings = Settings()
         self.settings.load()
         logsetup.setup(self.settings.get("adv.log_level"), self.settings.get("adv.log_days"))

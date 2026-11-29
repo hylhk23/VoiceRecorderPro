@@ -24,7 +24,7 @@
 </style>
 </head>
 <body><main>
-<h1>Voice Recorder Pro 1.1.3</h1>
+<h1>Voice Recorder Pro 1.1.4</h1>
 <p class="lead">A voice-activated sound recorder for Windows 11: it records only while someone is speaking, writes straight to disk, and lets you play, mark and cut recordings without another editor.</p>
 <nav><a href="#start">Getting started</a><a href="#window">Main window</a><a href="#vox">Vox</a><a href="#files">Files</a><a href="#cleanup">Clean-up</a><a href="#transcript">Live transcript</a><a href="#play">Playback</a><a href="#edit">Editing</a><a href="#hotkeys">Hot-keys</a><a href="#external">Pedals &amp; devices</a><a href="#schedule">Schedules</a><a href="#cli">Command line</a><a href="#trouble">Troubleshooting</a><a href="#licence">Licence</a></nav>
 
@@ -42,7 +42,7 @@
 <tr><th>Element</th><th>What it shows or does</th></tr>
 <tr><td>Title bar</td><td>File name; <code>[REC]</code> while recording, <code>[VOX]</code> while waiting for sound, <code>[PAUSED]</code>.</td></tr>
 <tr><td>Format (top right)</td><td>Output format of the file. Click to change the format.</td></tr>
-<tr><td>Vox slider and number</td><td>The Vox threshold (0–100). Sound louder than this starts recording. Hover for the dBFS value.</td></tr>
+<tr><td>Vox slider and number</td><td>The Vox threshold (0–100). Sound louder than this starts recording. Hover for the dBFS value. Click the slider before you turn the mouse wheel on it (see <a href="#fields">Changing a field</a>).</td></tr>
 <tr><td>Vox</td><td>Turns voice activation on or off (<kbd>Alt+V</kbd>). Struck through when off.</td></tr>
 <tr><td>Mic and Computer tick boxes</td><td>What to record: the microphone, computer audio (whatever plays through your default speakers or headphones — calls, videos, music), or both mixed into one file. Tick or untick at any time, even while recording; the change applies from that moment. With both unticked during a recording, silence is recorded. Also in <b>Control</b>, the tray menu, <b>Options &gt; Recording &gt; Record from</b>, and as hot-key actions. To keep the two on separate channels instead of mixing them, see <a href="#separate">Separate channels</a>.</td></tr>
 <tr><td>Level meters and number</td><td>Left bar: microphone (the playback level while playing). Right bar: computer audio. The number is the level of what is being recorded. The dashed line is the Vox threshold; the top segment turns red when a source clips.</td></tr>
@@ -53,6 +53,9 @@
 <tr><td>Position</td><td>Click or drag to move; <kbd>Shift</kbd>-drag to select; ticks mark segment boundaries.</td></tr>
 <tr><td>Transport</td><td>Record, Play, Rewind, Stop, Fast Forward. Click Rewind/FF to jump 5 s; hold to scan (4×, then 10× after 3 s).</td></tr>
 </table>
+
+<h3 id="fields">Changing a field</h3>
+<p>A drop-down list, number box, slider or text box changes with the mouse wheel only after you click it. The clicked field shows bold text and a blue outline, and only that field takes the wheel. Over any other field the wheel scrolls the page, so turning the wheel to move down Options never changes a setting by accident. Click anywhere else, or press <kbd>Tab</kbd>, to let go of the field. The keyboard works as before: arrow keys and typing change the field that has the keyboard focus, clicked or not. Read-only text, such as the transcript, scrolls with the wheel without a click.</p>
 
 <h2 id="vox">Voice activation (Vox)</h2>
 <p>When the input rises above the threshold, a new <b>segment</b> starts. It includes a short <b>pre-roll</b> (audio from just before the sound) and continues for the <b>hang time</b> after the last sound, so short pauses inside speech do not split a segment. Bursts shorter than the <b>minimum segment</b> (clicks, bumps) are thrown away.</p>

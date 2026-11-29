@@ -101,7 +101,7 @@ With signing configured, `build.bat` signs both programs, the installer and its 
 .venv\Scripts\python -m pytest -q
 ```
 
-284 automated tests run without real audio hardware, using a synthetic microphone. They cover recording, stop and playback; Vox segments and click rejection; file naming; rollover with no lost samples (including a simulated midnight); recovering a file after the process is killed mid-recording; fast extraction from a one-hour WAV; byte-identical MP3 frame copies; cancelled edits leaving the original untouched; device unplug and reconnect; late and missed schedules; command-line control of a running copy; microphone + computer-audio mixing and changing sources while recording; plus settings, formats and offscreen GUI tests.
+301 automated tests run without real audio hardware, using a synthetic microphone. They cover recording, stop and playback; Vox segments and click rejection; file naming; rollover with no lost samples (including a simulated midnight); recovering a file after the process is killed mid-recording; fast extraction from a one-hour WAV; byte-identical MP3 frame copies; cancelled edits leaving the original untouched; device unplug and reconnect; late and missed schedules; command-line control of a running copy; microphone + computer-audio mixing and changing sources while recording; plus settings, formats and offscreen GUI tests.
 
 Not covered by automated tests (they need real devices on Windows 11): global hot-keys, USB foot pedals, serial lines, physically unplugging a microphone, real computer audio, and very long (8-hour+) recordings.
 
@@ -126,7 +126,7 @@ vrp/
   inputs/           hotkeys.py (RegisterHotKey), keymap.py, external.py (joystick/serial/HID)
   transcribe/       live transcript: pack.py, worker.py (speech engine process), live.py (phrases), text.py (clean-up),
                     transcript.py (.txt/.srt/journal), retention.py, service.py (main-process side)
-  ui/               main_window.py, widgets.py, options_dialog.py, dialogs.py, icons.py, taskbar.py,
+  ui/               main_window.py, widgets.py, options_dialog.py, dialogs.py, icons.py, taskbar.py, fieldguard.py (1.1.4: a field takes the wheel only after a click),
                     transcript_panel.py
 packaging/          vrp.spec (PyInstaller), installer.iss (Inno Setup), version info, icon, launcher, licence collector
 tests/              pytest suite

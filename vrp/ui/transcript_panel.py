@@ -30,14 +30,17 @@ def is_dark(widget: QWidget) -> bool:
 
 
 def colours(dark: bool) -> dict:
-    """Colours of the live transcript; every text colour has at least 4.5:1 contrast on its background."""
+    """Colours of the live transcript; every text colour has at least 4.5:1 contrast on its background.
+
+    "armed" (1.1.4) is the outline of the field that takes the mouse wheel: the accent blue, at least 3:1 on every
+    background, and never the only cue (the armed field's text is also bold and the outline 2 pixels)."""
     if dark:
         return {"text": "#f2f2f2", "muted": "#c4c4c4", "me_bg": "#3a8dde", "me_fg": "#0b1a2e",
                 "others": "#f5b971", "bm_bg": "#1f3550", "off_bg": "#333333", "strip_bg": "#4a2800",
-                "strip_fg": "#fcebd5", "accent": "#8ab4f8", "base": "#1e1e1e"}
+                "strip_fg": "#fcebd5", "accent": "#8ab4f8", "base": "#1e1e1e", "armed": "#8ab4f8"}
     return {"text": "#1a1a1a", "muted": "#5c5c5c", "me_bg": "#0067c0", "me_fg": "#ffffff",
             "others": "#8a4b00", "bm_bg": "#eaf2fb", "off_bg": "#f0f0f0", "strip_bg": "#fcebd5",
-            "strip_fg": "#4a2800", "accent": "#0067c0", "base": "#ffffff"}
+            "strip_fg": "#4a2800", "accent": "#0067c0", "base": "#ffffff", "armed": "#0067c0"}
 
 
 def tag_html(speaker: str | None, c: dict) -> str:
