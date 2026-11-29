@@ -17,7 +17,7 @@ A voice-activated recorder for Windows 11 that captures your microphone **and** 
 **[Download the latest version](https://github.com/hylhk23/VoiceRecorderPro/releases/latest)** · Windows 11, 64-bit
 
 <p align="center">
-  <img src="docs/images/main-window.png" alt="Voice Recorder Pro recording: menus File, Edit, Control, View, Transcript, Options and Help; Mic and Computer sources both active on the level meters, the Vox threshold slider and the transport buttons" width="720">
+  <img src="docs/images/main-window.png" alt="Voice Recorder Pro recording: menus File, Edit, Control, View, Transcript, Options and Help; Mic and Computer sources both active on the level meters, the Vox threshold slider and the transport buttons" width="600">
 </p>
 
 ## What it does
