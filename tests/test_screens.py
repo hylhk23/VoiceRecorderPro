@@ -134,7 +134,7 @@ def test_a_screen_change_brings_both_windows_back(qapp, make_ctl):
     cap.move(5000, 3000)                                        # Windows left them where a display was
     w.move(6000, 4000)
     pump(qapp, 0.05)
-    w._screens_changed()                                        # what a display plugged in or out sends
+    w.screen_guard._changed()                                   # what a display plugged in or out sends
     assert wait_for(qapp, lambda: _reachable(cap) and _reachable(w), 3), (cap.frameGeometry(), w.frameGeometry())
     x, y, _ww, _hh = (int(v) for v in c.settings.get("ui.caption_geometry").split(","))
     assert on_screens(QRect(x, y, 820, 190), _screen_areas())   # the new place is what is saved

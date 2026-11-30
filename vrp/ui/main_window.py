@@ -6,7 +6,7 @@ import subprocess
 import time
 
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QFont, QGuiApplication, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
                                QHBoxLayout, QInputDialog, QLabel, QMainWindow, QMenu, QMessageBox, QProgressDialog,
                                QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QSystemTrayIcon, QToolButton,
@@ -24,7 +24,7 @@ from vrp.ui.dialogs import (FormatDialog, JoinDialog, PropertiesDialog, Schedule
                             TimedDialog)
 from vrp.ui.dialogs import AboutDialog, LicenceDialog
 from vrp.ui.taskbar import TaskbarBadge
-from vrp.ui.screens import keep_on_screen
+from vrp.ui.screens import ScreenGuard, keep_on_screen
 from vrp.ui.transcript_panel import CaptionBar, TranscriptPanel, colours, elide_left, is_dark, rolling_text
 from vrp.ui.widgets import LevelMeter, PositionSlider
 
@@ -512,42 +512,15 @@ class MainWindow(QMainWindow):
         b["rewind"].released.connect(lambda: e.rewind(False))
         b["ffwd"].pressed.connect(lambda: e.ffwd(True))
         b["ffwd"].released.connect(lambda: e.ffwd(False))
-        # 1.1.6: a display plugged in or out, or its size or scaling changed: keep both windows on a screen.
-        self._screen_timer = QTimer(self)
-        self._screen_timer.setSingleShot(True)
-        self._screen_timer.setInterval(400)            # Windows sends several changes while it rearranges
-        self._screen_timer.timeout.connect(self.keep_windows_on_screen)
-        app = QGuiApplication.instance()
-        app.screenAdded.connect(self._screens_changed)
-        app.screenRemoved.connect(self._screens_changed)
-        app.primaryScreenChanged.connect(self._screens_changed)
-        for s in app.screens():
-            self._watch_screen(s)
-
-    def _watch_screen(self, s) -> None:
-        s.availableGeometryChanged.connect(self._screen_timer.start)
-        s.geometryChanged.connect(self._screen_timer.start)
-
-    def _screens_changed(self, screen=None) -> None:
-        if screen is not None and screen in QGuiApplication.screens():
-            self._watch_screen(screen)
-        self._screen_timer.start()
+        # 1.1.6: a display plugged in or out, or its size or scaling changed: keep both windows on a screen. A
+        # position saved on a display that is no longer connected put the caption bar off every screen, and
+        # turning it off and on showed it there again.
+        self.screen_guard = ScreenGuard(
+            self, floating=lambda: [(self._caption, "top")],
+            moved=lambda win: self._caption.save_geometry() if win is self._caption else None)
 
     def keep_windows_on_screen(self) -> None:
-        """Move the main window and the caption bar onto a connected screen if too little of either can be reached
-        (1.1.6). A position saved on a display that is no longer connected put the caption bar off every screen, and
-        turning it off and on showed it there again."""
-        if self.isVisible() and not self.isMinimized():
-            keep_on_screen(self)
-        if self._caption is not None and self._caption.isVisible():
-            if keep_on_screen(self._caption, near=self, where="top"):
-                self._caption.save_geometry()
-
-    def showEvent(self, ev) -> None:
-        super().showEvent(ev)
-        if not self.isMinimized():
-            keep_on_screen(self)                        # also when it comes back from the tray
-            QTimer.singleShot(0, self.keep_windows_on_screen)   # again once the frame is known
+        self.screen_guard.check()
 
     def _threshold_changed(self, v: int) -> None:
         if v != self.settings.get("vox.threshold"):
