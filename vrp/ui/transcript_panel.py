@@ -227,6 +227,18 @@ class MiniRecorderBar(QFrame):
         self.stop_btn.setEnabled(st in CAPTURE)
 
 
+PAUSE_TEXT, RESUME_TEXT = "❚❚ Pause", "▶ Resume"
+PAUSE_TIP = "Pause the recording and the transcript (R): nothing is recorded until you resume"
+RESUME_TIP = "Resume recording and transcribing (R); the transcript shows the pause as off the record"
+
+
+def set_pause_button(b, paused: bool) -> None:
+    """The Pause button under the transcript and in the caption bar: Pause, or Resume while paused."""
+    b.setText(RESUME_TEXT if paused else PAUSE_TEXT)
+    b.setToolTip(RESUME_TIP if paused else PAUSE_TIP)
+    b.setAccessibleName("Resume recording" if paused else "Pause recording")
+
+
 class TranscriptPanel(QWidget):
     openInSot = Signal()
     turnOn = Signal()
@@ -292,8 +304,10 @@ class TranscriptPanel(QWidget):
         self.bookmark_btn = QPushButton("★ Bookmark")
         self.bookmark_btn.setToolTip("Mark this moment in the transcript")
         self.bookmark_btn.clicked.connect(lambda: engine.bookmark())
-        self.off_btn = QPushButton("❚❚ Off the record")
-        self.off_btn.setToolTip("Pause recording and transcript; resume to go back on the record")
+        # 1.1.6 (owner's choice): "Pause" and "Resume" say what the button does; "Off the record" stays the name
+        # of the gap in the transcript and of the Transcript menu command.
+        self.off_btn = QPushButton(PAUSE_TEXT)
+        self.off_btn.setToolTip(PAUSE_TIP)
         self.off_btn.clicked.connect(lambda: engine.record())
         self.sot_btn = QPushButton("Open in Transcriber\u2026")
         self.sot_btn.setToolTip("Open this recording in Secure Offline Transcriber: proofread, transcribe again "
@@ -431,8 +445,7 @@ class TranscriptPanel(QWidget):
         active = e.lt_active
         self.bookmark_btn.setEnabled(active and e.state in (State.RECORDING, State.ARMED))
         self.off_btn.setEnabled(active)
-        self.off_btn.setText("▶ Back on the record" if e.state == State.REC_PAUSED else
-                             "❚❚ Off the record")
+        set_pause_button(self.off_btn, e.state == State.REC_PAUSED)
         f = e.file
         self.sot_btn.setEnabled(f is not None and not f.recording and e.state not in CAPTURE and
                                 os.path.exists(f.path))
@@ -477,8 +490,7 @@ class CaptionBar(QWidget):
         self.pin.setChecked(True)
         self.pin.setAccessibleName("Keep the captions on top")
         self.off = QToolButton()
-        self.off.setText("❚❚ Off the record")
-        self.off.setAccessibleName("Off the record")
+        set_pause_button(self.off, False)
         for b in (self.smaller, self.larger, self.pin, self.off):
             top.addWidget(b)
         lay.addLayout(top)
@@ -535,7 +547,7 @@ class CaptionBar(QWidget):
                        "with the live transcript on.") + "</span>"]
         self.lines.setText(f'<div style="font-size:{size}px; line-height:130%;">' + "<br>".join(rows[-3:])
                            + "</div>")
-        self.off.setText("▶ Back on the record" if e.state == State.REC_PAUSED else "❚❚ Off the record")
+        set_pause_button(self.off, e.state == State.REC_PAUSED)
         self.off.setEnabled(e.lt_active)
 
     def save_geometry(self) -> None:

@@ -90,7 +90,7 @@ Full list of changes: [release notes](https://github.com/hylhk23/VoiceRecorderPr
 - **Me and Others.** With **Format > Channels > Separate**, your microphone is labelled *Me* and the computer audio *Others*, so you can see who said what in a Teams or Zoom call.
 - **Show both panels, or one.** The switch at the top right (or **View**, `Ctrl+1`, `Ctrl+2`, `Ctrl+3`) shows the recorder and the transcript side by side, the recorder alone with one line of the newest words, or the transcript alone with a small recording bar.
 - **Caption bar**: a small window that stays on top of your meeting, with the newest lines in large text.
-- **Bookmark** a moment (`B` in the window, `Ctrl+Alt+K` from any program); pause to go **off the record**: nothing is recorded or transcribed until you resume, and the transcript shows the gap.
+- **Bookmark** a moment (`B` in the window, `Ctrl+Alt+K` from any program); **Pause** to go off the record (the **❚❚ Pause** button under the transcript or in the caption bar): nothing is recorded or transcribed until you resume, and the transcript shows the gap.
 - Privacy options: mask phone, ID and card numbers and e-mail addresses in the transcript; encrypt new recordings and transcripts with Windows encryption (EFS); move transcripts to the Recycle Bin after a set number of days.
 - Better names: a **names and terms** list corrects names the recogniser gets wrong. Chinese can be written in Traditional (Hong Kong or Taiwan) or Simplified characters.
 - **Open in Secure Offline Transcriber** for a final transcript with a larger model, proofreading and export to Word.

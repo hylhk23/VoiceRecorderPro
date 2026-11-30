@@ -182,7 +182,9 @@ def test_off_the_record_from_the_menu(qapp, ctl):
     w.actions_by_key["lt_off"].trigger()                            # = pause
     assert wait_for(qapp, lambda: e.state.value == "rec_paused")
     assert w.transcript_panel.status.text() == "Off the record"
-    assert "Back" in w.actions_by_key["lt_off"].text() and "Back" in w.transcript_panel.off_btn.text()
+    assert "Back" in w.actions_by_key["lt_off"].text()
+    # 1.1.6: the buttons under the transcript and in the caption bar say Pause and Resume
+    assert w.transcript_panel.off_btn.text() == "▶ Resume"
     w.actions_by_key["lt_off"].trigger()
     assert wait_for(qapp, lambda: e.state.value == "recording")
     pump(qapp, 0.2)
@@ -397,3 +399,28 @@ def test_newest_line_stays_in_view(qapp, ctl):
     add(5)
     assert bar.value() == bar.maximum() and space_below_newest() >= line
     e._lt_save, sv.active, sv.partials = "", False, {}
+
+
+def test_pause_buttons_say_pause_and_resume(qapp, ctl):
+    """1.1.6 (owner's choice): the buttons under the transcript and in the caption bar read "❚❚ Pause", and
+    "▶ Resume" while paused; the Transcript menu keeps "Off the Record (Pause)"."""
+    w, e = ctl.window, ctl.engine
+    ctl.settings.set("ui.caption_bar", True)
+    pump(qapp, 0.1)
+    cap = w._caption
+    assert cap is not None
+    record(qapp, ctl, 0.8)
+    for b in (w.transcript_panel.off_btn, cap.off):
+        assert b.text() == "❚❚ Pause" and b.accessibleName() == "Pause recording" and b.isEnabled()
+    cap.off.click()                                                 # pause from the caption bar
+    assert wait_for(qapp, lambda: e.state.value == "rec_paused")
+    pump(qapp, 0.1)
+    for b in (w.transcript_panel.off_btn, cap.off):
+        assert b.text() == "▶ Resume" and b.accessibleName() == "Resume recording"
+    assert w.actions_by_key["lt_off"].text().replace("&", "") == "Back on the Record (Resume)"
+    w.transcript_panel.off_btn.click()                              # resume from the main window
+    assert wait_for(qapp, lambda: e.state.value == "recording")
+    pump(qapp, 0.1)
+    assert cap.off.text() == "❚❚ Pause" and w.transcript_panel.off_btn.text() == "❚❚ Pause"
+    stop(qapp, ctl)
+    ctl.settings.set("ui.caption_bar", False)
