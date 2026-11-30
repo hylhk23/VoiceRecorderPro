@@ -173,3 +173,16 @@ def test_every_menu_shows_when_the_window_opens(qapp, ctl):
         w._layout_shown = None
         w._apply_layout()
         pump(qapp, 0.2)
+
+
+def test_window_title_shows_the_version(ctl, qapp):
+    """1.1.6: the title bar reads "<file> - Voice Recorder Pro (<version>)", as in the owner's other apps."""
+    from vrp import __version__
+    w = ctl.window
+    w.refresh_all()
+    assert w.windowTitle() == f"(no file) - Voice Recorder Pro ({__version__})"
+    ctl.engine.record()
+    assert wait_for(qapp, lambda: "[REC]" in w.windowTitle())
+    assert f"Voice Recorder Pro ({__version__}) [REC]" in w.windowTitle()
+    ctl.engine.stop()
+    wait_for(qapp, lambda: not ctl.engine.capturing)

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, Q
                                QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QSystemTrayIcon, QToolButton,
                                QVBoxLayout, QWidget)
 
-from vrp import APP_NAME, WEBSITE, __version__, licence, paths, winutil
+from vrp import APP_NAME, APP_TITLE, WEBSITE, __version__, licence, paths, winutil
 from vrp.core.audiofile import UnsupportedFile, probe
 from vrp.core.dsp import percent_to_dbfs
 from vrp.core.editor import format_of
@@ -712,7 +712,7 @@ class MainWindow(QMainWindow):
         mark = " [REC]" if st == State.RECORDING else " [VOX]" if st == State.ARMED else \
             " [PAUSED]" if st == State.REC_PAUSED else ""
         ro = " [Read-only]" if f and f.readonly else ""
-        self.setWindowTitle(f"{name} - {APP_NAME}{mark}{ro}")
+        self.setWindowTitle(f"{name} - {APP_TITLE}{mark}{ro}")
         self.tray.setIcon(icons.tray_icon(st.value))
         self._update_taskbar_badge(st)
         fmt = (f.codec.upper() if f and f.codec != "other" else
