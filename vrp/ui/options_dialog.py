@@ -22,6 +22,7 @@ from vrp.settings import EXTERNAL_ONLY_ACTIONS, HOTKEY_ACTIONS, TAB_PREFIXES
 from vrp.transcribe import LANGUAGES, SCRIPTS
 from vrp.transcribe import pack as lt_pack
 from vrp.ui.dialogs import CalibrateDialog, FormatForm
+from vrp.ui.transcript_panel import text_style
 
 ACTION_CHOICES = [(a, label) for a, label, _ in HOTKEY_ACTIONS if a not in ("show_hide", "suspend_hotkeys")] + \
     EXTERNAL_ONLY_ACTIONS
@@ -183,7 +184,7 @@ class OptionsDialog(QDialog):
                       "untick Mic and Computer in the main window at any time, even while recording."
                       if ok else f"Computer audio cannot be recorded on this PC: {why}")
         note.setWordWrap(True)
-        note.setStyleSheet("color: palette(mid);")
+        note.setStyleSheet(text_style(self, "muted"))
         sf.addRow(note)
         sep = QLabel("To keep your microphone and the computer audio on separate channels (left and right), "
                      "choose Format > Channels > Separate.")
@@ -213,12 +214,12 @@ class OptionsDialog(QDialog):
         self.pattern = self._line("rec.pattern")
         self.preview = QLabel()
         self.preview.setWordWrap(True)
-        self.preview.setStyleSheet("color: palette(mid);")
+        self.preview.setStyleSheet(text_style(self, "muted"))
         self.pattern.textChanged.connect(self._update_preview)
         f.addRow("File names:", self.pattern)
         tokens = QLabel(" ".join(naming.TOKENS) + "   (use / for subfolders)")
         tokens.setWordWrap(True)
-        tokens.setStyleSheet("color: palette(mid);")
+        tokens.setStyleSheet(text_style(self, "muted"))
         f.addRow("", tokens)
         f.addRow("Next file:", self.preview)
         f.addRow("Tag ({tag}):", self._line("rec.tag"))
@@ -333,7 +334,7 @@ class OptionsDialog(QDialog):
 
     def _calibrate(self) -> None:
         d = CalibrateDialog(self.engine, self)
-        if d.exec() == QDialog.Accepted and d.value is not None:
+        if d.exec() == QDialog.DialogCode.Accepted and d.value is not None:
             self.thr_slider.setValue(d.value)
 
     def _playback(self) -> None:
@@ -415,7 +416,7 @@ class OptionsDialog(QDialog):
             sc.setCurrentIndex(0 if e.get("scope", "global") == "global" else 1)
             err = self.hotkeys.status.get(a, "")
             st.setText(("\u26a0 " + err) if err else ("OK" if e.get("keys") else ""))
-            st.setStyleSheet("color: #d93025;" if err else "")
+            st.setStyleSheet(text_style(self, "error") if err else "")
         self._hk_loading = False
 
     def _hk_changed(self, action: str) -> None:
@@ -443,7 +444,7 @@ class OptionsDialog(QDialog):
         ok, warn = keymap.is_safe_global(text) if sc.currentData() == "global" else (True, "")
         if not ok:
             st.setText("\u26a0 " + warn)
-            st.setStyleSheet("color: #d93025;")
+            st.setStyleSheet(text_style(self, "error"))
             self._hk_loading = True
             ed.clear()
             self._hk_loading = False
@@ -543,7 +544,7 @@ class OptionsDialog(QDialog):
         note = QLabel("Wiring a switch to a serial port: VRP drives DTR high as a source voltage; a contact between "
                       "DTR and CTS, DSR, DCD or RI registers as active (DTR then cannot also be an output).")
         note.setWordWrap(True)
-        note.setStyleSheet("color: palette(mid);")
+        note.setStyleSheet(text_style(self, "muted"))
         lay.addWidget(note)
         self._bind("ext.mappings", self._map_get, self._map_set)
         self._bind("ext.outputs", self._out_get, self._out_set)
@@ -845,7 +846,7 @@ class OptionsDialog(QDialog):
         f.addRow("", self.dev_note)
         self.api.currentIndexChanged.connect(self._dev_fill_lists)
         self.in_dev.currentIndexChanged.connect(self._dev_fill_channels)
-        self._bind("dev.host_api", lambda: self.api.currentData() or "", self._dev_set_api)
+        self._bind("dev.host_api", self._dev_get_api, self._dev_set_api)
         self._bind("dev.input", lambda: self.in_dev.currentData() or "",
                    lambda v: self.in_dev.setCurrentIndex(max(0, self.in_dev.findData(v))))
         self._bind("dev.output", lambda: self.out_dev.currentData() or "",
@@ -865,13 +866,22 @@ class OptionsDialog(QDialog):
         self.api.blockSignals(False)
 
     def _dev_set_api(self, v: str) -> None:
+        stored = v
         if not v:
             try:
                 v = self.backend.default_host_api()
             except Exception:
                 v = ""
         self.api.setCurrentIndex(max(0, self.api.findData(v)))
+        self._api_loaded = (stored, self.api.currentData() or "")
         self._dev_fill_lists()
+
+    def _dev_get_api(self) -> str:
+        """The stored value while the list still shows what it showed at load. 1.1.5: "" (the default driver) was
+        read back as the driver's name, so OK while recording always said a device had changed."""
+        cur = self.api.currentData() or ""
+        stored, shown = getattr(self, "_api_loaded", ("", None))
+        return stored if cur == shown else cur
 
     def _dev_fill_lists(self) -> None:
         api = self.api.currentData()
@@ -1115,7 +1125,7 @@ class OptionsDialog(QDialog):
     def _lt_edit_names(self) -> None:
         from vrp.ui.transcript_panel import NamesDialog
         d = NamesDialog(self._lt_names, self)
-        if d.exec() == QDialog.Accepted:
+        if d.exec() == QDialog.DialogCode.Accepted:
             self._lt_names = d.names()
             self._lt_names_text()
 

@@ -37,10 +37,21 @@ def colours(dark: bool) -> dict:
     if dark:
         return {"text": "#f2f2f2", "muted": "#c4c4c4", "me_bg": "#3a8dde", "me_fg": "#0b1a2e",
                 "others": "#f5b971", "bm_bg": "#1f3550", "off_bg": "#333333", "strip_bg": "#4a2800",
-                "strip_fg": "#fcebd5", "accent": "#8ab4f8", "base": "#1e1e1e", "armed": "#8ab4f8"}
+                "strip_fg": "#fcebd5", "accent": "#8ab4f8", "base": "#1e1e1e", "armed": "#8ab4f8",
+                "error": "#ff8a80"}
     return {"text": "#1a1a1a", "muted": "#5c5c5c", "me_bg": "#0067c0", "me_fg": "#ffffff",
             "others": "#8a4b00", "bm_bg": "#eaf2fb", "off_bg": "#f0f0f0", "strip_bg": "#fcebd5",
-            "strip_fg": "#4a2800", "accent": "#0067c0", "base": "#ffffff", "armed": "#0067c0"}
+            "strip_fg": "#4a2800", "accent": "#0067c0", "base": "#ffffff", "armed": "#0067c0",
+            "error": "#c5221f"}
+
+
+def text_style(widget: QWidget, role: str) -> str:
+    """Style sheet for hint text ("muted") or error text ("error") with at least 4.5:1 on the window.
+
+    1.1.5: the hints used to be palette(mid), 1.73:1 on a light window, and the error text #d93025, 4.15:1 on a
+    light window and 2.97:1 on a dark one. An error is never shown by colour alone: its text starts with a
+    warning sign and says what is wrong."""
+    return f"color: {colours(is_dark(widget))[role]};"
 
 
 def tag_html(speaker: str | None, c: dict) -> str:

@@ -19,6 +19,7 @@ from vrp.core import scheduler
 from vrp.core.model import (FLAC_RATES, MP3_RATES, WAV_RATES, WAV_SUBTYPES, FileModel, FormatSpec,
                             fmt_duration, fmt_rate, fmt_size, fmt_time_precise, mp3_kbps_choices)
 from vrp.settings import HOTKEY_ACTIONS
+from vrp.ui.transcript_panel import text_style
 
 
 # ================================================================== format form
@@ -65,7 +66,7 @@ class FormatForm(QWidget):
         self.flac_level = QSpinBox()
         self.flac_level.setRange(0, 8)
         self.estimate = QLabel()
-        self.estimate.setStyleSheet("color: palette(mid);")
+        self.estimate.setStyleSheet(text_style(self, "muted"))
         f.addRow("Format:", self.codec)
         f.addRow("Sample rate:", self.rate)
         f.addRow("Channels:", self.channels)
@@ -387,7 +388,7 @@ class ScheduleDialog(QDialog):
     def _edit_entry(self, e: scheduler.Entry, is_new: bool) -> None:
         while True:
             d = ScheduleEntryDialog(e, self.devices, self)
-            if d.exec() != QDialog.Accepted:
+            if d.exec() != QDialog.DialogCode.Accepted:
                 return
             e = d.result_entry()
             others = [x for x in self.entries if x.id != e.id]
@@ -801,7 +802,7 @@ class AboutDialog(QDialog):
         f = self.fine.font()
         f.setPointSizeF(max(7.0, f.pointSizeF() * 0.85))
         self.fine.setFont(f)
-        self.fine.setStyleSheet("color: palette(placeholder-text);")
+        self.fine.setStyleSheet(text_style(self, "muted"))
         self.fine.setTextInteractionFlags(Qt.TextSelectableByMouse)
         lay.addWidget(self.fine)
         bb = QDialogButtonBox(QDialogButtonBox.Ok)

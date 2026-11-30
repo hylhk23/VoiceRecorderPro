@@ -44,6 +44,19 @@ Voice Recorder Pro sits quietly in the system tray and records the conversations
 
 ---
 
+## What's new in 1.1.5
+
+- **Fixed:** **Control > Timed Recording**, then **Cancel**, showed "Something went wrong". The same mistake could also stop **Save Copy As**, **Extract Selection to File** (to another format) and **Join Files** after you answered their window. All four now work whether you choose OK or Cancel.
+- **Fixed:** after you clicked the position bar of a stopped recording, **Edit > Split at Position** and the **Stop** button stayed greyed out until you played or selected something.
+- **Fixed:** pressing **OK** in **Options** while recording always said "The device change applies when the recording stops", even when you had changed nothing.
+- **New icon:** lines of text beside the microphone show the live transcript. In the tray the coloured state dot (red recording, amber paused or waiting, green playing) stays clear of the lines. Shortcuts made with `create-shortcut.bat` take the new icon from the folder; if Windows still shows the old one, run `create-shortcut.bat` again.
+- **Easier to read:** the grey notes in **Options**, the red hot-key warnings, the low-disk warning and the small print in **About** are darker on a light window and lighter on a dark one.
+- **Help > Check for Updates** now says how to update the portable version (it used to mention an installer).
+
+The Live Transcript pack is the same as for 1.1.1 to 1.1.4: if you already have it, you do not need to download it again.
+
+Full list of changes: [release notes](https://github.com/hylhk23/VoiceRecorderPro/releases/tag/v1.1.5).
+
 ## What's new in 1.1.4
 
 **Click a field before the mouse wheel can change it.** A drop-down list, number box, slider or text box now changes with the mouse wheel only after you click it; the clicked field shows bold text and a blue outline. Over any other field the wheel scrolls the page, so scrolling through **Options** no longer changes settings by accident, and the Vox slider no longer moves when the wheel passes over it. The keyboard works as before.

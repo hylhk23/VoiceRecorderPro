@@ -7,12 +7,12 @@ import time
 
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QFont, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-                               QInputDialog, QLabel, QMainWindow, QMenu, QMessageBox, QProgressDialog, QPushButton,
-                               QSizePolicy, QSlider, QSplitter, QStyle, QSystemTrayIcon, QToolButton, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
+                               QHBoxLayout, QInputDialog, QLabel, QMainWindow, QMenu, QMessageBox, QProgressDialog,
+                               QPushButton, QSizePolicy, QSlider, QSplitter, QStyle, QSystemTrayIcon, QToolButton,
+                               QVBoxLayout, QWidget)
 
-from vrp import APP_NAME, __version__, licence, paths, winutil
+from vrp import APP_NAME, WEBSITE, __version__, licence, paths, winutil
 from vrp.core.audiofile import UnsupportedFile, probe
 from vrp.core.dsp import percent_to_dbfs
 from vrp.core.editor import format_of
@@ -622,7 +622,7 @@ class MainWindow(QMainWindow):
         b["play"].setEnabled(has_file and not cap and not busy)
         b["rewind"].setEnabled(has_file and not cap and not busy)
         b["ffwd"].setEnabled(has_file and not cap and not busy)
-        b["stop"].setEnabled(cap or st in PLAYBACK or (has_file and e.position > 0))
+        self._refresh_position_controls()
         self._update_icons()
         A = self.actions_by_key
         for k in ("savecopy", "export", "rename", "props", "delete_file", "close"):
@@ -634,7 +634,6 @@ class MainWindow(QMainWindow):
             A[k].setEnabled(editable and sel)
         for k in ("del_sel", "crop"):
             A[k].setEnabled(editable and sel and not f.readonly)
-        A["split"].setEnabled(editable and 0 < e.position < (f.frames if f else 0))
         A["join"].setEnabled(not cap and not busy)
         A["boundary"].setEnabled(st in (State.ARMED, State.RECORDING) or (editable and not f.readonly))
         A["open"].setEnabled(not cap and not busy)
@@ -702,11 +701,25 @@ class MainWindow(QMainWindow):
             badge.on_native_message(message)      # re-apply the badge when the taskbar button is re-created
         return super().nativeEvent(eventType, message)
 
+    def _refresh_position_controls(self) -> None:
+        """Stop (back to the start) and Split at Position depend on the position, which moves without a change of
+        state. 1.1.5: they were set only on a change of state, file or selection, so after clicking the position
+        bar of a stopped file both stayed greyed out."""
+        e = self.engine
+        f = e.file
+        st = e.state
+        cap = st in CAPTURE
+        editable = f is not None and not cap and not e.busy and st in (State.STOPPED, State.PLAY_PAUSED,
+                                                                         State.PLAYING)
+        self.buttons["stop"].setEnabled(cap or st in PLAYBACK or (f is not None and e.position > 0))
+        self.actions_by_key["split"].setEnabled(editable and 0 < e.position < (f.frames if f else 0))
+
     def on_tick(self) -> None:
         e = self.engine
         f = e.file
         st = e.state
         now = time.monotonic()
+        self._refresh_position_controls()
         # meter
         levels = e.level_percent()
         input_mode = st not in PLAYBACK and e.recorder.input_open
@@ -770,9 +783,12 @@ class MainWindow(QMainWindow):
                 text = f">1GB free on {drive}"
             else:
                 text = f"{free / 1024 / 1024:.0f} MB free on {drive}"
-            color = {"warn": "#e69500", "stop": "#d93025"}.get(e.disk_status, "")
+            # 1.1.5: amber #e69500 and red #d93025 were 2.2:1 and 4.2:1 on a light window; the words say the
+            # same thing, the colour only adds to them.
+            c = colours(is_dark(self))
+            color = {"warn": c["others"], "stop": c["error"]}.get(e.disk_status, "")
         if e.capturing and not any(e.sources()):
-            text, color = "No source ticked — recording silence", "#e69500"
+            text, color = "No source ticked — recording silence", colours(is_dark(self))["others"]
         if e.overflow_count and e.capturing:
             text = "⚠ " + text
         if e.recorder.resampled and e.recorder.input_open:
@@ -1184,7 +1200,7 @@ class MainWindow(QMainWindow):
         spec.codec = codec
         spec = spec.normalised()
         d = FormatDialog(spec, "Format of the copy", self)
-        if d.exec() != d.Accepted:
+        if d.exec() != QDialog.DialogCode.Accepted:
             return
         self.engine.save_copy_as(p, d.form.spec())
 
@@ -1209,7 +1225,7 @@ class MainWindow(QMainWindow):
             if spec.codec not in ("mp3", "wav", "flac"):
                 return
             d = FormatDialog(spec.normalised(), "Format of the extracted file", self)
-            if d.exec() != d.Accepted:
+            if d.exec() != QDialog.DialogCode.Accepted:
                 return
             fmt = d.form.spec()
         self.engine.edit_extract(p, fmt)
@@ -1260,7 +1276,7 @@ class MainWindow(QMainWindow):
 
     def join_files(self) -> None:
         d = JoinDialog(self._start_dir(), self.engine.file.path if self.engine.file else None, self)
-        if d.exec() != d.Accepted:
+        if d.exec() != QDialog.DialogCode.Accepted:
             return
         files = d.files()
         convert = False
@@ -1279,8 +1295,10 @@ class MainWindow(QMainWindow):
         self.engine.edit_join(files, d.out.text().strip(), convert)
 
     def timed_recording(self) -> None:
+        # 1.1.5: QDialog.DialogCode.Accepted, read from the class. PySide6 6.12 has no enum names on a dialog object,
+        # so d.Accepted raised AttributeError after Cancel or Start (and in Save Copy As, Extract and Join).
         d = TimedDialog(self)
-        if d.exec() == d.Accepted and d.seconds() > 0:
+        if d.exec() == QDialog.DialogCode.Accepted and d.seconds() > 0:
             self.engine.timed_record(d.seconds())
 
     def schedule(self) -> None:
@@ -1309,9 +1327,12 @@ class MainWindow(QMainWindow):
         dlg.open()
 
     def check_updates(self) -> None:
+        # 1.1.5: the old text spoke of "the new installer"; the program is portable and never goes online.
         QMessageBox.information(self, "Check for Updates",
-                                f"You are running {APP_NAME} {__version__}. This build has no update server "
-                                "configured; new versions are installed by running the new installer.")
+                                f"You are running {APP_NAME} {__version__}. The program does not go online to "
+                                f"look for updates. New versions are on {WEBSITE}: close the program, download "
+                                "the new zip and unzip it over this folder (choose Replace). Your recordings and "
+                                "settings are kept.")
 
     def about(self) -> None:
         libs = []
