@@ -28,7 +28,7 @@
 <body><main>
 <h1>Voice Recorder Pro 1.1.6</h1>
 <p class="lead">A voice-activated sound recorder for Windows 11: it records only while someone is speaking, writes straight to disk, and lets you play, mark and cut recordings without another editor.</p>
-<nav><a href="#start">Getting started</a><a href="#window">Main window</a><a href="#vox">Vox</a><a href="#files">Files</a><a href="#cleanup">Clean-up</a><a href="#transcript">Live transcript</a><a href="#play">Playback</a><a href="#edit">Editing</a><a href="#hotkeys">Hot-keys</a><a href="#external">Pedals &amp; devices</a><a href="#schedule">Schedules</a><a href="#cli">Command line</a><a href="#options">Options reference</a><a href="#trouble">Troubleshooting</a><a href="#licence">Licence</a></nav>
+<nav><a href="#start">Getting started</a><a href="#window">Main window</a><a href="#menus">Menus</a><a href="#vox">Vox</a><a href="#files">Files</a><a href="#cleanup">Clean-up</a><a href="#transcript">Live transcript</a><a href="#play">Playback</a><a href="#edit">Editing</a><a href="#hotkeys">Hot-keys</a><a href="#external">Pedals &amp; devices</a><a href="#schedule">Schedules</a><a href="#cli">Command line</a><a href="#windows">Other windows</a><a href="#options">Options reference</a><a href="#trouble">Troubleshooting</a><a href="#licence">Licence</a></nav>
 
 <h2 id="start">Getting started</h2>
 <ol>
@@ -55,12 +55,102 @@
 <tr><td>Disk line</td><td>Free space on the recordings drive (amber when low, red when recording must stop). Shows the selection while you have one. A ⚠ means some audio blocks were lost because the PC was too busy. &ldquo;Waiting for &hellip; (Stop cancels)&rdquo; means a recording waits for its device to be connected (<a href="#set-dev.wait">If the device is missing, wait for it</a>).</td></tr>
 <tr><td>Position</td><td>Click or drag to move; <kbd>Shift</kbd>-drag to select; ticks mark segment boundaries.</td></tr>
 <tr><td>Transport</td><td>Record, Play, Rewind, Stop, Fast Forward. Click Rewind/FF to jump 5 s; hold to scan (4×, then 10× after 3 s).</td></tr>
-<tr><td>Tray icon</td><td>A microphone with lines of text beside it (the lines stand for the live transcript). A dot in the corner shows the state: red while recording; amber while paused or while Vox waits for sound; green while playing; grey when stopped. The taskbar button shows the same red or amber dot.</td></tr>
+<tr><td>Tray icon</td><td>A microphone with lines of text beside it (the lines stand for the live transcript). A dot in the corner shows the state: red while recording; amber while paused or while Vox waits for sound; green while playing; grey when stopped. The taskbar button shows the same red or amber dot. Click it to show or hide the window; right-click for the <a href="#tray">tray menu</a>.</td></tr>
 </table>
 <p>If the window, or the caption bar, was last on a display that is no longer connected (a laptop taken away from its docking station), it opens on a screen you can see. The same happens when a display is unplugged while the program runs.</p>
 
 <h3 id="fields">Changing a field</h3>
 <p>A drop-down list, number box, slider or text box changes with the mouse wheel only after you click it. The clicked field shows bold text and a blue outline, and only that field takes the wheel. Over any other field the wheel scrolls the page, so turning the wheel to move down Options never changes a setting by accident. Click anywhere else, or press <kbd>Tab</kbd>, to let go of the field. The keyboard works as before: arrow keys and typing change the field that has the keyboard focus, clicked or not. Read-only text, such as the transcript, scrolls with the wheel without a click.</p>
+
+<h2 id="menus">Menus</h2>
+<p>Commands that do not apply at the moment are greyed out. Single keys such as <kbd>R</kbd> work while the window is active; global hot-keys (<a href="#hotkeys">Hot-keys</a>) work from any program.</p>
+<h3>File</h3>
+<table>
+<tr><th>Command</th><th>Keys</th><th>What it does</th></tr>
+<tr><td>New Recording</td><td><kbd>Ctrl+N</kbd></td><td>Closes the open file, so the next Record starts a new file instead of adding a segment.</td></tr>
+<tr><td>Open…</td><td><kbd>Ctrl+O</kbd></td><td>Opens an MP3, WAV or FLAC file to play, mark or edit.</td></tr>
+<tr><td>Open Recent</td><td></td><td>The last ten files.</td></tr>
+<tr><td>Open Recordings Folder</td><td><kbd>Ctrl+Shift+O</kbd></td><td>Opens the recordings folder in File Explorer.</td></tr>
+<tr><td>Save Copy As…</td><td><kbd>Ctrl+Shift+S</kbd></td><td>Saves a copy under another name, in MP3, WAV or FLAC, with the format you choose in <b>Format of the copy</b>. The original is not changed. Saving a separate-channels file as mono mixes the two sides.</td></tr>
+<tr><td>Export Segments…</td><td></td><td>Writes every segment to its own file (<code>name_seg01.mp3</code>, <code>name_seg02.mp3</code> …) in the folder you choose. Useful after a Vox recording, to send one answer or one phone call.</td></tr>
+<tr><td>Rename…</td><td><kbd>F2</kbd></td><td>Renames the open file. Its transcript files keep their old name.</td></tr>
+<tr><td>File Properties…</td><td><kbd>Alt+Enter</kbd></td><td>Format, duration, size, title, comment and every segment with its start, length and time stamp.</td></tr>
+<tr><td>Delete File…</td><td><kbd>Shift+Del</kbd></td><td>Moves the open file to the Recycle Bin, after asking.</td></tr>
+<tr><td>Close</td><td><kbd>Ctrl+W</kbd></td><td>Closes the file.</td></tr>
+<tr><td>Exit</td><td><kbd>Ctrl+Q</kbd></td><td>Quits the program; during a recording it asks first and saves the file.</td></tr>
+</table>
+<h3>Edit</h3>
+<table>
+<tr><th>Command</th><th>Keys</th><th>What it does</th></tr>
+<tr><td>Undo Last Edit</td><td><kbd>Ctrl+Z</kbd></td><td>Undoes the last Delete Selection or Crop to Selection of this file (one step; the copy is kept in a <code>.vrp-undo</code> folder next to the file).</td></tr>
+<tr><td>Set In Mark / Set Out Mark</td><td><kbd>[</kbd> / <kbd>]</kbd></td><td>Start and end of a selection at the playing position.</td></tr>
+<tr><td>Select Current Segment</td><td><kbd>Ctrl+G</kbd></td><td>Selects the segment at the position.</td></tr>
+<tr><td>Select All</td><td><kbd>Ctrl+A</kbd></td><td>Selects the whole file.</td></tr>
+<tr><td>Clear Selection</td><td><kbd>Esc</kbd></td><td>Removes the selection.</td></tr>
+<tr><td>Loop Selection</td><td></td><td>Play repeats the selection until you stop.</td></tr>
+<tr><td>Extract Selection to File…</td><td><kbd>Ctrl+E</kbd></td><td>Saves the selection as a new file (<code>name_x1.mp3</code>); the original is unchanged.</td></tr>
+<tr><td>Extract and Open</td><td><kbd>Ctrl+Shift+E</kbd></td><td>The same, then opens the new file.</td></tr>
+<tr><td>Delete Selection</td><td><kbd>Del</kbd></td><td>Removes the selection from the file (Undo Last Edit brings it back).</td></tr>
+<tr><td>Crop to Selection</td><td><kbd>Ctrl+Shift+K</kbd></td><td>Keeps only the selection.</td></tr>
+<tr><td>Split at Position</td><td><kbd>Ctrl+T</kbd></td><td>Makes two files, <code>_part1</code> and <code>_part2</code>; you choose to keep the original or move it to the Recycle Bin.</td></tr>
+<tr><td>Join Files…</td><td><kbd>Ctrl+J</kbd></td><td>Joins files in the order you choose (<a href="#join">Join Files</a>).</td></tr>
+<tr><td>Insert Segment Boundary</td><td><kbd>M</kbd></td><td>Starts a new segment at the position.</td></tr>
+</table>
+<h3>Control</h3>
+<table>
+<tr><th>Command</th><th>Keys</th><th>What it does</th></tr>
+<tr><td>Record</td><td><kbd>R</kbd></td><td>Starts recording; while recording, pauses and resumes.</td></tr>
+<tr><td>Play</td><td><kbd>Space</kbd></td><td>Plays or pauses.</td></tr>
+<tr><td>Stop</td><td><kbd>S</kbd></td><td>Stops recording or playback; a second Stop returns to the start. Also stops waiting for a missing device.</td></tr>
+<tr><td>Rewind / Fast Forward</td><td><kbd>Left</kbd> / <kbd>Right</kbd> (hold)</td><td>Tap to jump by the skip step, hold to scan.</td></tr>
+<tr><td>Skip Back / Skip Forward</td><td><kbd>Ctrl+Left</kbd> / <kbd>Ctrl+Right</kbd></td><td>Jump by the skip step.</td></tr>
+<tr><td>Previous Segment / Next Segment</td><td><kbd>PgUp</kbd> / <kbd>PgDn</kbd></td><td>Jump to the start of the previous or next segment.</td></tr>
+<tr><td>Go to Start / Go to End</td><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Jump to the start or end of the file.</td></tr>
+<tr><td>Vox On/Off</td><td><kbd>Alt+V</kbd></td><td>Voice activation on or off.</td></tr>
+<tr><td>Monitor Input</td><td><kbd>Ctrl+M</kbd></td><td>Opens the microphone so the meters move without recording, to check levels before you start.</td></tr>
+<tr><td>Record Microphone / Record Computer Audio</td><td></td><td>The two recording sources, the same as the Mic and Computer tick boxes.</td></tr>
+<tr><td>Playback Speed</td><td></td><td>50%, 75%, 100%, 125%, 150% or 200%, with the pitch kept.</td></tr>
+<tr><td>Timed Recording…</td><td><kbd>Ctrl+Shift+T</kbd></td><td>Records for a set time from now (<a href="#schedule">Schedules</a>).</td></tr>
+<tr><td>Schedule…</td><td><kbd>Ctrl+K</kbd></td><td>Recordings that start and stop by themselves (<a href="#schedule">Schedules</a>).</td></tr>
+</table>
+<h3>View</h3>
+<table>
+<tr><th>Command</th><th>Keys</th><th>What it does</th></tr>
+<tr><td>Both Panels / Recorder Only / Transcript Only</td><td><kbd>Ctrl+1</kbd> / <kbd>Ctrl+2</kbd> / <kbd>Ctrl+3</kbd></td><td>What the window shows with the live transcript on.</td></tr>
+<tr><td>Caption Bar</td><td></td><td>A small window with the newest lines in large text that stays on top of other programs.</td></tr>
+</table>
+<h3>Transcript</h3>
+<table>
+<tr><th>Command</th><th>Keys</th><th>What it does</th></tr>
+<tr><td>Live Transcript On</td><td></td><td>Transcribes while recording (needs the Live Transcript pack).</td></tr>
+<tr><td>Bookmark</td><td><kbd>B</kbd></td><td>Marks this moment in the transcript.</td></tr>
+<tr><td>Off the Record (Pause)</td><td></td><td>Pauses recording and transcription; it reads <b>Back on the Record (Resume)</b> while paused.</td></tr>
+<tr><td>Caption Bar</td><td></td><td>As in View.</td></tr>
+<tr><td>Open Transcript</td><td><kbd>Ctrl+Shift+N</kbd></td><td>Opens the <code>.txt</code> of the open recording.</td></tr>
+<tr><td>Open in Secure Offline Transcriber</td><td></td><td>Opens the recording in Secure Offline Transcriber, for a final transcript with a larger model, proofreading and export to Word. The first time, it asks for that program's folder.</td></tr>
+<tr><td>Mark Checked and Delete Audio…</td><td></td><td>For a recording kept for checking: moves its audio to the Recycle Bin now; the transcript stays.</td></tr>
+<tr><td>Transcript Options…</td><td></td><td>Opens Options at the Transcript tab.</td></tr>
+</table>
+<h3>Options</h3>
+<table>
+<tr><th>Command</th><th>Keys</th><th>What it does</th></tr>
+<tr><td>Format… / Recording… / Vox… / Hot-keys… / External Devices… / Sound Devices… / Live Transcript…</td><td></td><td>Open Options at that tab.</td></tr>
+<tr><td>Disable Vox / Hide Vox / Time-stamp Segments / Always on Top / Close to Tray / Start Minimised / Run at Login</td><td></td><td>Quick switches for the settings of the same names (see the <a href="#options">Options reference</a>).</td></tr>
+<tr><td>All Settings…</td><td><kbd>Ctrl+,</kbd></td><td>Opens Options.</td></tr>
+</table>
+<h3>Help</h3>
+<table>
+<tr><th>Command</th><th>Keys</th><th>What it does</th></tr>
+<tr><td>Help Contents</td><td><kbd>F1</kbd></td><td>This page.</td></tr>
+<tr><td>Keyboard Shortcuts</td><td><kbd>Ctrl+/</kbd></td><td>Every key in the window and every global hot-key, with its state.</td></tr>
+<tr><td>Open Log Folder</td><td></td><td>The folder with <code>vrp.log</code>, for a problem report.</td></tr>
+<tr><td>Check for Updates</td><td></td><td>Shows your version and where new versions are. The program never goes online by itself.</td></tr>
+<tr><td>Licence…</td><td></td><td>Licence status, the program folder, and <b>Check Again</b> after adding a licence file (<a href="#licence">Licence</a>).</td></tr>
+<tr><td>About</td><td></td><td>Version, website, feedback address, disclaimer, privacy statement and third-party notices.</td></tr>
+</table>
+
+<h3 id="tray">Tray menu</h3>
+<p>Right-click the tray icon: <b>Record</b>, <b>Stop</b>, <b>Play</b>, <b>Vox On/Off</b>, <b>Microphone</b> and <b>Computer Audio</b> (the recording sources), <b>Open Recordings Folder</b>, <b>Suspend Hot-keys</b> (turns every global hot-key off until you choose it again; also external devices if set in Options), <b>Show Window</b> and <b>Exit</b>.</p>
 
 <h2 id="vox">Voice activation (Vox)</h2>
 <p>When the input rises above the threshold, a new <b>segment</b> starts. It includes a short <b>pre-roll</b> (audio from just before the sound) and continues for the <b>hang time</b> after the last sound, so short pauses inside speech do not split a segment. Bursts shorter than the <b>minimum segment</b> (clicks, bumps) are thrown away.</p>
@@ -116,7 +206,16 @@
 <li><b>Recorder</b>: the recorder alone, with one line of the newest words at the bottom.</li>
 <li><b>Transcript</b>: the transcript alone, with a small recording bar at the bottom (state, time, Mic and Computer levels, Pause/Resume and Stop).</li>
 </ul>
-<p>The window remembers its size for each choice. Words still being recognised are shown in italics and end with &ldquo;&hellip;&rdquo;; they are corrected when the speaker pauses. The line above the text says what is being saved. <b>View &gt; Caption Bar</b> opens a small window that stays on top of other programs, for following a Teams or Zoom call; A&minus; and A+ change the text size. If the caption bar was on a display that is no longer connected, it comes back near the top of the screen the main window is on.</p>
+<p>The window remembers its size for each choice. Words still being recognised are shown in italics and end with &ldquo;&hellip;&rdquo;; they are corrected when the speaker pauses. The line above the text says what is being saved. Under the transcript:</p>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>★ Bookmark</td><td>Marks this moment in the transcript (<kbd>B</kbd>, or <kbd>Ctrl+Alt+K</kbd> from any program).</td></tr>
+<tr><td>❚❚ Pause / ▶ Resume</td><td>Goes off the record and back (see Privacy below).</td></tr>
+<tr><td>Open in Transcriber…</td><td>Opens the recording in Secure Offline Transcriber.</td></tr>
+<tr><td>Turn On Live Transcript…</td><td>Shown while the live transcript is off.</td></tr>
+</table>
+<p><b>View &gt; Caption Bar</b> opens a small window that stays on top of other programs, for following a Teams or Zoom call. Its buttons: <b>A&minus;</b> and <b>A+</b> change the text size, <b>Keep on top</b> lets other windows cover it when unticked, and <b>❚❚ Pause</b> goes off the record. If it was on a display that is no longer connected, it comes back near the top of the screen the main window is on.</p>
+
 <p>With <b>Options &gt; Format &gt; Channels &gt; Separate</b>, the transcript labels the microphone <b>Me</b> (a filled blue tag) and the computer audio <b>Others</b> (orange bold text). With one mixed track there are no labels.</p>
 <h3>What is saved</h3>
 <p>Choose in <b>Options &gt; Transcript &gt; What to save</b>:</p>
@@ -183,7 +282,22 @@
 <p><b>Options &gt; External devices</b> lets a USB foot pedal, a game controller or button box, or a serial-port line control the program, and can switch a serial line while the program records or plays, for example to light an &ldquo;on air&rdquo; lamp. Every setting, three worked examples and the wiring of a switch are in <a href="#opt-external">Options: External devices</a>. Pedals that type keys can be bound in Hot-keys instead.</p>
 
 <h2 id="schedule">Timed and scheduled recording</h2>
-<p><b>Control &gt; Timed Recording</b> records for a set time from now. <b>Control &gt; Schedule</b> starts and stops recordings by itself (once, daily, weekdays, weekly or monthly), each with its own Vox, device, format and file names. Schedules run while the app is open or in the tray; if the PC was asleep, a recording starts late when no more than 5 minutes have passed (<a href="#set-sched.late_minutes">Late start window</a>).</p>
+<p><b>Control &gt; Timed Recording</b> records for a set time from now: enter <b>Record for (h:mm:ss)</b> and press <b>Start</b>; the Size field's tooltip shows the time left.</p>
+<p><b>Control &gt; Schedule</b> lists recordings that start and stop by themselves, with their next run. <b>Add…</b>, <b>Edit…</b> (or double-click), <b>Duplicate</b> (the copy starts disabled), <b>Enable / Disable</b> and <b>Delete</b>. Two enabled schedules may not overlap. Schedules run while the app is open or in the tray; if the PC was asleep, a recording still starts if no more than the <i>Late start window</i> has passed (5 minutes by default, <a href="#set-sched.late_minutes">Options &gt; Advanced</a>). The microphone is opened 10 seconds early.</p>
+<table>
+<tr><th>Field</th><th>What it does</th></tr>
+<tr><td>Name</td><td>Shown in the list and in notifications; usable in file names as <code>{Name}</code>.</td></tr>
+<tr><td>Start</td><td>Date and time of the first recording.</td></tr>
+<tr><td>End: Duration or End time</td><td>How long it records, or the clock time it ends (after midnight if earlier than the start).</td></tr>
+<tr><td>Repeat</td><td>Once, Daily, Weekdays (Mon-Fri), Weekly on chosen days (tick Mon … Sun), Monthly on this day.</td></tr>
+<tr><td>Vox</td><td>Use current setting, On, or Off (record continuously).</td></tr>
+<tr><td>Input device</td><td>Use current input device, or a named device for this schedule only.</td></tr>
+<tr><td>Format</td><td>Use current format, MP3, WAV or FLAC.</td></tr>
+<tr><td>File names</td><td>A naming pattern for this schedule, e.g. <code>{Name}_{yyyy}{mm}{dd}</code>; empty uses the current pattern.</td></tr>
+<tr><td>Take over: finish a manual recording and start this one</td><td>If you are recording by hand at the start time, your recording is saved and the schedule starts. Without it, the schedule is skipped and you are told.</td></tr>
+<tr><td>Enabled</td><td>Untick to keep a schedule without running it.</td></tr>
+</table>
+<div class="case"><b>Example — a weekly team meeting.</b> Repeat Weekly on chosen days (Tue), Start 10:00, Duration 1:00:00, Vox Off, File names <code>{Name}_{yyyy}{mm}{dd}</code>. If the meeting-room microphone is a USB device, tick <i>If the device is missing, wait for it</i> in <a href="#set-dev.wait">Sound devices</a>.</div>
 <p>If a schedule's recording device is not connected when it should start, the recording uses the system default device instead, or, with <a href="#set-dev.wait">If the device is missing, wait for it</a> ticked, starts as soon as the device is connected and still ends at the scheduled time.</p>
 <p>Recordings can also stop by themselves after a period of silence or at a clock time (<a href="#opt-recording">Options: Recording</a>).</p>
 
@@ -202,6 +316,17 @@ vrp schedule add --name Morning --start 2026-10-21T09:00 --duration 0:30:00 --re
 vrp record --headless                           record without any window; Ctrl+C saves and stops
 vrp record --layout split                       microphone left, computer audio right (--layout mix: mixed)</pre>
 <p>Exit codes: 0 ok, 1 usage error, 2 device error, 3 file error, 4 not running, 5 busy. <a href="#set-rec.after_command">Run after each file is finished</a> runs your own command for every finished recording.</p>
+
+<h2 id="windows">Other windows</h2>
+<table>
+<tr><th>Window</th><th>What it does</th></tr>
+<tr><td>Format of the copy</td><td>From File &gt; Save Copy As: format, sample rate, channels and quality of the copy, with its estimated size.</td></tr>
+<tr id="join"><td>Join Files</td><td>Files are joined in the order shown: <b>Add…</b>, <b>Remove</b>, <b>Up</b>, <b>Down</b>, and <b>Save as</b> with <b>Browse…</b>; <b>Join</b> makes the new file. Files in different formats are converted to the format of the first, after asking; files with separate channels cannot be joined with mixed ones.</td></tr>
+<tr><td>Recover recordings</td><td>Shown at start-up after the program did not close normally: <b>Recover selected</b> repairs the listed recordings so they play to the last second written, <b>Leave as is</b> forgets them, <b>Ask me later</b> asks again next time.</td></tr>
+<tr><td>Calibrate Vox</td><td>From Options &gt; Vox: measures 5 seconds of quiet and suggests a threshold just above the background noise; OK sets it.</td></tr>
+<tr><td>Names and terms</td><td>From Options &gt; Transcript &gt; Edit names: each row replaces what the recogniser wrote (<b>Heard as</b>) with the correct spelling (<b>Write as</b>). <b>Add</b> and <b>Remove</b> rows.</td></tr>
+<tr><td>Keyboard Shortcuts, Licence, About, Check for Updates</td><td>See the <a href="#menus">Help menu</a>.</td></tr>
+</table>
 
 <h2 id="options">Options reference</h2>
 <p><b>Control &gt; Options</b> has one tab for each area below. <b>OK</b> saves and closes, <b>Apply</b> saves and keeps the window open, <b>Cancel</b> forgets the changes. In each table, the default is in <strong>bold</strong>; &ldquo;Tick&rdquo; is a tick box. Changes apply from the next recording unless the row says otherwise.</p>
@@ -434,6 +559,6 @@ vrp record --layout split                       microphone left, computer audio 
 </table>
 <p>Settings live in <code>%APPDATA%\VoiceRecorderPro\settings.json</code> (Options has Export/Import); logs in <code>%LOCALAPPDATA%\VoiceRecorderPro\Logs</code>. Put an empty file called <code>portable.flag</code> next to the program to keep settings and logs beside it instead.</p>
 <h2 id="licence">Licence</h2>
-<p>Voice Recorder Pro is free for personal use. For use at work, buy a commercial licence at <a href="https://software.4u.hk">software.4u.hk</a>. You receive a licence file ending in <code>.key</code>: copy it into the program folder (the folder with <code>run.bat</code>) and restart, or open <b>Help &gt; Licence</b> and choose <b>Check Again</b>. <b>Help &gt; Licence</b> and <b>Help &gt; About</b> then show who the copy is licensed to; without a valid licence file they show &ldquo;Unregistered copy &ndash; free for personal use&rdquo;. The licence file is checked on your PC only; nothing is sent anywhere. When you update, extract the new version over the old folder so the licence file stays where it is, or copy it into the new folder.</p>
+<p>Voice Recorder Pro is free for personal use. For use at work, buy a commercial licence at <a href="https://software.4u.hk">software.4u.hk</a>. You receive a licence file ending in <code>.key</code>: copy it into the program folder (the folder with <code>run.bat</code>) and restart, or open <b>Help &gt; Licence</b> and choose <b>Check Again</b> (<b>Open Program Folder</b> shows where it goes). <b>Help &gt; Licence</b> and <b>Help &gt; About</b> then show who the copy is licensed to; without a valid licence file they show &ldquo;Unregistered copy &ndash; free for personal use&rdquo;. The licence file is checked on your PC only; nothing is sent anywhere. When you update, extract the new version over the old folder so the licence file stays where it is, or copy it into the new folder.</p>
 </main></body>
 </html>

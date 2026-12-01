@@ -234,8 +234,8 @@ def test_complex_settings_have_examples():
 def test_help_names_the_current_version_and_the_tabs_as_named():
     assert f"<h1>Voice Recorder Pro {__version__}</h1>" in HELP
     assert not re.search(r"Voice Recorder Pro \(\d+\.\d+\.\d+\)", HELP)       # a title-bar example goes stale
-    for wrong in ("External Devices", "Sound Devices"):                     # the tabs say "devices"
-        assert wrong not in HELP, wrong
+    for wrong in ("Options &gt; External Devices", "Options &gt; Sound Devices"):   # the tabs say "devices"
+        assert wrong not in HELP, wrong                                    # (menu commands keep Title Case)
     assert "vrp.exe" not in HELP and "VoiceRecorderPro.exe" not in HELP      # the portable package has vrp.bat
 
 

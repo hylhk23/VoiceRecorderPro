@@ -24,6 +24,25 @@ def qapp():
     from PySide6.QtWidgets import QApplication
     app = QCoreApplication.instance() or QApplication([])
     yield app
+    _delete_leftover_windows(app)
+
+
+def _delete_leftover_windows(app) -> None:
+    """Delete the windows the tests left behind while Python and Qt are still running (1.1.6).
+
+    The tests close each controller with quit() but leave its windows to the end of the process. Left to interpreter
+    shutdown, dozens of them were destroyed in no fixed order, and the test process sometimes ended with a crash
+    ("malloc_consolidate(): unaligned fastbin chunk detected" or a segmentation fault) after every test had passed.
+    """
+    import gc
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QApplication
+    for w in QApplication.topLevelWidgets():
+        w.hide()
+        w.deleteLater()
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    app.processEvents()
+    gc.collect()
 
 
 def pump(app, seconds: float) -> None:
