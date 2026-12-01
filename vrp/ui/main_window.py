@@ -799,6 +799,9 @@ class MainWindow(QMainWindow):
             color = {"warn": c["others"], "stop": c["error"]}.get(e.disk_status, "")
         if e.capturing and not any(e.sources()):
             text, color = "No source ticked — recording silence", colours(is_dark(self))["others"]
+        if e.waiting_for is not None:            # 1.1.6: a recording waits for its device
+            text = f"Waiting for {e.waiting_for or 'a recording device'} (Stop cancels)"
+            color = colours(is_dark(self))["others"]
         if e.overflow_count and e.capturing:
             text = "⚠ " + text
         if e.recorder.resampled and e.recorder.input_open:

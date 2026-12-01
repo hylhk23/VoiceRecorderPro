@@ -250,7 +250,7 @@ class OptionsDialog(QDialog):
         f.addRow(g3)
         f.addRow("", self._check("rec.sidecar_json", "Also write a .segments.json file next to each recording"))
         f.addRow("Run after each file is finished:",
-                 self._line("rec.after_command", 'e.g. copy {path} "D:\\Archive"   placeholders: {path} '
+                 self._line("rec.after_command", 'e.g. cmd /c copy {path} "D:\\Archive"   placeholders: {path} '
                                                  '{duration_s} {segments} {start_iso}'))
 
     def _update_preview(self) -> None:

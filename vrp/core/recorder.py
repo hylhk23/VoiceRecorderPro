@@ -185,6 +185,9 @@ class Recorder:
         self.capture_rate, self.capture_channels = rate, want
         self.blocksize, self.latency, self.exclusive = blocksize, latency, exclusive
         self.stream = self.backend.open_input(dev, rate, want, blocksize, latency, self._callback, exclusive)
+        if exclusive and getattr(self.backend, "exclusive_refused", False):
+            self._emit("info", f"{dev.name} refused exclusive mode, so it is recorded in shared mode. Other "
+                               "programs can still use it.")
         self.last_block = time.monotonic()
         self.ctl.put(("stream_opened", rate, want))
         log.info("input opened: %s [%s] %d Hz x%d", dev.name, dev.host_api, rate, want)

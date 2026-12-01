@@ -10,23 +10,25 @@
     :root { --bg:#16191f; --fg:#e6e9ef; --muted:#9aa3b5; --line:#2b313c; --accent:#8fb0ff; --code:#20252e; }
   }
   body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 "Segoe UI", system-ui, sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:24px 20px 60px; }
+  main { max-width:900px; margin:0 auto; padding:24px 20px 60px; }
   h1 { font-size:26px; margin:8px 0 4px; } h2 { font-size:19px; margin-top:34px; border-bottom:1px solid var(--line); padding-bottom:4px; color:var(--accent); }
   h3 { font-size:16px; margin-top:20px; }
   p.lead { color:var(--muted); margin-top:0; }
   table { border-collapse:collapse; width:100%; margin:10px 0; font-size:14px; }
   th, td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
   th { color:var(--muted); font-weight:600; }
+  table.ref td:first-child { width:22%; font-weight:600; } table.ref td:nth-child(2) { width:24%; }
   code, kbd { background:var(--code); border-radius:4px; padding:1px 5px; font-family:Consolas, monospace; font-size:13px; }
   pre { background:var(--code); padding:10px 12px; border-radius:6px; overflow-x:auto; font-size:13px; }
-  nav a { margin-right:12px; white-space:nowrap; } a { color:var(--accent); }
+  nav { display:flex; flex-wrap:wrap; gap:2px 14px; } nav a { white-space:nowrap; } a { color:var(--accent); }
   .note { border-left:3px solid var(--accent); padding:4px 12px; color:var(--muted); }
+  .case { border-left:3px solid var(--line); padding:2px 12px; margin:10px 0; }
 </style>
 </head>
 <body><main>
-<h1>Voice Recorder Pro 1.1.5</h1>
+<h1>Voice Recorder Pro 1.1.6</h1>
 <p class="lead">A voice-activated sound recorder for Windows 11: it records only while someone is speaking, writes straight to disk, and lets you play, mark and cut recordings without another editor.</p>
-<nav><a href="#start">Getting started</a><a href="#window">Main window</a><a href="#vox">Vox</a><a href="#files">Files</a><a href="#cleanup">Clean-up</a><a href="#transcript">Live transcript</a><a href="#play">Playback</a><a href="#edit">Editing</a><a href="#hotkeys">Hot-keys</a><a href="#external">Pedals &amp; devices</a><a href="#schedule">Schedules</a><a href="#cli">Command line</a><a href="#trouble">Troubleshooting</a><a href="#licence">Licence</a></nav>
+<nav><a href="#start">Getting started</a><a href="#window">Main window</a><a href="#vox">Vox</a><a href="#files">Files</a><a href="#cleanup">Clean-up</a><a href="#transcript">Live transcript</a><a href="#play">Playback</a><a href="#edit">Editing</a><a href="#hotkeys">Hot-keys</a><a href="#external">Pedals &amp; devices</a><a href="#schedule">Schedules</a><a href="#cli">Command line</a><a href="#options">Options reference</a><a href="#trouble">Troubleshooting</a><a href="#licence">Licence</a></nav>
 
 <h2 id="start">Getting started</h2>
 <ol>
@@ -35,46 +37,39 @@
 <li>Press <b>Play</b> (<kbd>Space</kbd>) to listen. Drag the Position slider to move around.</li>
 </ol>
 <p>Closing the window keeps the app running in the notification area (tray). Use <b>File &gt; Exit</b> to quit. Recording continues when the window is hidden or the screen is locked, and Windows will not go to sleep while recording.</p>
+<p>Every setting is explained in the <a href="#options">Options reference</a> (<b>Control &gt; Options</b>): what it does, its choices and default, and when to change it, with examples for the settings that need more thought.</p>
 <p class="note">Recording phone calls, meetings or conversations may require everyone's consent where you live.</p>
 
 <h2 id="window">The main window</h2>
 <table>
 <tr><th>Element</th><th>What it shows or does</th></tr>
-<tr><td>Title bar</td><td>File name; <code>[REC]</code> while recording, <code>[VOX]</code> while waiting for sound, <code>[PAUSED]</code>.</td></tr>
+<tr><td>Title bar</td><td>The file name, then the program name and its version; <code>[REC]</code> while recording, <code>[VOX]</code> while waiting for sound, <code>[PAUSED]</code>.</td></tr>
 <tr><td>Format (top right)</td><td>Output format of the file. Click to change the format.</td></tr>
 <tr><td>Vox slider and number</td><td>The Vox threshold (0–100). Sound louder than this starts recording. Hover for the dBFS value. Click the slider before you turn the mouse wheel on it (see <a href="#fields">Changing a field</a>).</td></tr>
 <tr><td>Vox</td><td>Turns voice activation on or off (<kbd>Alt+V</kbd>). Struck through when off.</td></tr>
-<tr><td>Mic and Computer tick boxes</td><td>What to record: the microphone, computer audio (whatever plays through your default speakers or headphones — calls, videos, music), or both mixed into one file. Tick or untick at any time, even while recording; the change applies from that moment. With both unticked during a recording, silence is recorded. Also in <b>Control</b>, the tray menu, <b>Options &gt; Recording &gt; Record from</b>, and as hot-key actions. To keep the two on separate channels instead of mixing them, see <a href="#separate">Separate channels</a>.</td></tr>
+<tr><td>Mic and Computer tick boxes</td><td>What to record: the microphone, computer audio (whatever plays through your default speakers or headphones — calls, videos, music), or both mixed into one file. Tick or untick at any time, even while recording; the change applies from that moment. With both unticked during a recording, silence is recorded. Also in <b>Control</b>, the tray menu, <b>Options &gt; Recording &gt; Sources</b>, and as hot-key actions. To keep the two on separate channels instead of mixing them, see <a href="#separate">Separate channels</a>.</td></tr>
 <tr><td>Level meters and number</td><td>Left bar: microphone (the playback level while playing). Right bar: computer audio. The number is the level of what is being recorded. The dashed line is the Vox threshold; the top segment turns red when a source clips.</td></tr>
 <tr><td>Segment</td><td>Current segment and total, e.g. <code>3 of 3</code>.</td></tr>
 <tr><td>Sample</td><td>Sample rate, bit depth (WAV/FLAC) and MO/ST.</td></tr>
 <tr><td>Size</td><td>File size and duration.</td></tr>
-<tr><td>Disk line</td><td>Free space on the recordings drive (amber when low, red when recording must stop). Shows the selection while you have one. A ⚠ means some audio blocks were lost because the PC was too busy.</td></tr>
+<tr><td>Disk line</td><td>Free space on the recordings drive (amber when low, red when recording must stop). Shows the selection while you have one. A ⚠ means some audio blocks were lost because the PC was too busy. &ldquo;Waiting for &hellip; (Stop cancels)&rdquo; means a recording waits for its device to be connected (<a href="#set-dev.wait">If the device is missing, wait for it</a>).</td></tr>
 <tr><td>Position</td><td>Click or drag to move; <kbd>Shift</kbd>-drag to select; ticks mark segment boundaries.</td></tr>
 <tr><td>Transport</td><td>Record, Play, Rewind, Stop, Fast Forward. Click Rewind/FF to jump 5 s; hold to scan (4×, then 10× after 3 s).</td></tr>
 <tr><td>Tray icon</td><td>A microphone with lines of text beside it (the lines stand for the live transcript). A dot in the corner shows the state: red while recording; amber while paused or while Vox waits for sound; green while playing; grey when stopped. The taskbar button shows the same red or amber dot.</td></tr>
 </table>
+<p>If the window, or the caption bar, was last on a display that is no longer connected (a laptop taken away from its docking station), it opens on a screen you can see. The same happens when a display is unplugged while the program runs.</p>
 
 <h3 id="fields">Changing a field</h3>
 <p>A drop-down list, number box, slider or text box changes with the mouse wheel only after you click it. The clicked field shows bold text and a blue outline, and only that field takes the wheel. Over any other field the wheel scrolls the page, so turning the wheel to move down Options never changes a setting by accident. Click anywhere else, or press <kbd>Tab</kbd>, to let go of the field. The keyboard works as before: arrow keys and typing change the field that has the keyboard focus, clicked or not. Read-only text, such as the transcript, scrolls with the wheel without a click.</p>
 
 <h2 id="vox">Voice activation (Vox)</h2>
 <p>When the input rises above the threshold, a new <b>segment</b> starts. It includes a short <b>pre-roll</b> (audio from just before the sound) and continues for the <b>hang time</b> after the last sound, so short pauses inside speech do not split a segment. Bursts shorter than the <b>minimum segment</b> (clicks, bumps) are thrown away.</p>
-<table>
-<tr><th>Setting</th><th>Default</th><th>Effect</th></tr>
-<tr><td>Threshold</td><td>4</td><td>Higher = only louder sound triggers recording. Use <b>Options &gt; Vox &gt; Calibrate</b> to measure your room.</td></tr>
-<tr><td>Attack time</td><td>20 ms</td><td>How long sound must last before recording starts.</td></tr>
-<tr><td>Hang time</td><td>2.0 s</td><td>How much silence ends a segment.</td></tr>
-<tr><td>Pre-roll</td><td>300 ms</td><td>Audio kept from before the trigger, so first syllables are not cut.</td></tr>
-<tr><td>Minimum segment</td><td>0.5 s</td><td>Shorter sound bursts are dropped.</td></tr>
-<tr><td>Each activation starts</td><td>A new segment</td><td>Or a new file for every activation.</td></tr>
-</table>
-<p><b>Options &gt; Disable Vox</b> always records continuously; <b>Hide Vox</b> removes the Vox controls from the window.</p>
+<p>The main settings are the threshold (default 4), attack time (20 ms), hang time (2.0 s), pre-roll (300 ms) and minimum segment (0.5 s). Each is explained, with when to change it, in <a href="#opt-vox">Options: Vox</a>. Use <b>Options &gt; Vox &gt; Calibrate</b> to measure your room. <b>Disable Vox</b> always records continuously; <b>Hide the Vox controls</b> removes them from the window.</p>
 
 <h2 id="files">Files, names and segments</h2>
-<p>Recordings are named from a pattern (default <code>VOX{yyyy}{mm}{dd}-{n3}</code>, for example <code>VOX20261123-001.mp3</code>; the number starts again at 001 each day). Tokens: <code>{yyyy} {yy} {mm} {Mon} {Month} {dd} {HH} {MM} {SS} {n} {n3} {host} {device} {tag}</code>. A <code>/</code> creates subfolders, e.g. <code>{yyyy}/{mm}/{Mon}{dd}_{n}</code>. Existing files are never overwritten.</p>
+<p>Recordings are named from a pattern (default <code>VOX{yyyy}{mm}{dd}-{n3}</code>, for example <code>VOX20261123-001.mp3</code>; the number starts again at 001 each day). The tokens are explained under <a href="#set-rec.pattern">File names</a>. A <code>/</code> creates subfolders, e.g. <code>{yyyy}/{mm}/{Mon}{dd}_{n}</code>. Existing files are never overwritten.</p>
 <p>Pressing Record with a file open <b>appends a new segment</b> to it (when the format matches); change this in <b>Options &gt; Recording</b>. Segment boundaries and time stamps are stored inside the file: MP3 chapters (ID3 CHAP), WAV cue points with labels, or FLAC CHAPTER tags, so other programs can see them too.</p>
-<p>Automatic new files: by size, after a duration, at midnight or every N hours, with no audio lost between files. While recording, data reaches the disk every second; after a crash or power cut the app offers to <b>recover</b> the file at the next start.</p>
+<p>Automatic new files: by size, after a duration, at midnight or every N hours, with no audio lost between files (<a href="#opt-recording">Options: Recording</a>). While recording, data reaches the disk every second; after a crash or power cut the app offers to <b>recover</b> the file at the next start.</p>
 <table>
 <tr><th>Format</th><th>Good for</th><th>Size (approx.)</th></tr>
 <tr><td>MP3 16 kHz mono 32 kbit/s (default)</td><td>Speech, dictation</td><td>0.24 MB per minute</td></tr>
@@ -106,7 +101,7 @@
 <p>Clean-up applies to the microphone only, from the next recording. Vox listens after noise suppression, so steady noise no longer starts a recording; it listens before the automatic level, so the threshold keeps its meaning. Noise suppression delays the recording by about 0.2&nbsp;s; computer audio is delayed with it, so the two stay in step. The file's tags say what clean-up was applied.</p>
 <p>Best results still come from the microphone: put it close to the people speaking, turn Vox off for meetings, and use a higher MP3 bitrate (64 kbit/s) or WAV/FLAC.</p>
 
-<h2 id="transcript">Live transcript (new in 1.1)</h2>
+<h2 id="transcript">Live transcript</h2>
 <p>Voice Recorder Pro can show the words as they are spoken, in <b>English, Cantonese and Mandarin</b>, also mixed in one sentence, and save them as text beside the recording. Speech is recognised on your PC by the free <b>Live Transcript pack</b>; nothing is sent over the internet, and no graphics card is needed.</p>
 <h3>Set it up</h3>
 <ol>
@@ -119,9 +114,9 @@
 <ul>
 <li><b>Both</b>: the recorder on the left and the transcript on the right.</li>
 <li><b>Recorder</b>: the recorder alone, with one line of the newest words at the bottom.</li>
-<li><b>Transcript</b>: the transcript alone, with a small recording bar at the bottom (state, time, Mic and Computer levels, Record/Pause and Stop).</li>
+<li><b>Transcript</b>: the transcript alone, with a small recording bar at the bottom (state, time, Mic and Computer levels, Pause/Resume and Stop).</li>
 </ul>
-<p>The window remembers its size for each choice. Words still being recognised are shown in italics and end with &ldquo;&hellip;&rdquo;; they are corrected when the speaker pauses. The line above the text says what is being saved. <b>View &gt; Caption Bar</b> opens a small window that stays on top of other programs, for following a Teams or Zoom call; A&minus; and A+ change the text size.</p>
+<p>The window remembers its size for each choice. Words still being recognised are shown in italics and end with &ldquo;&hellip;&rdquo;; they are corrected when the speaker pauses. The line above the text says what is being saved. <b>View &gt; Caption Bar</b> opens a small window that stays on top of other programs, for following a Teams or Zoom call; A&minus; and A+ change the text size. If the caption bar was on a display that is no longer connected, it comes back near the top of the screen the main window is on.</p>
 <p>With <b>Options &gt; Format &gt; Channels &gt; Separate</b>, the transcript labels the microphone <b>Me</b> (a filled blue tag) and the computer audio <b>Others</b> (orange bold text). With one mixed track there are no labels.</p>
 <h3>What is saved</h3>
 <p>Choose in <b>Options &gt; Transcript &gt; What to save</b>:</p>
@@ -156,6 +151,7 @@
 <li><b>Speed</b>: 50–200% with the pitch kept (Control &gt; Playback Speed).</li>
 <li><kbd>PgUp</kbd>/<kbd>PgDn</kbd> jump between segments; <kbd>Home</kbd>/<kbd>End</kbd> to the start/end.</li>
 <li>With a selection, Play plays only the selection; <b>Edit &gt; Loop Selection</b> repeats it.</li>
+<li>To type up a recording with your feet on a pedal, see <a href="#case-pedal">the foot pedal example</a>.</li>
 </ul>
 
 <h2 id="edit">Editing</h2>
@@ -181,23 +177,18 @@
 <tr><td>Insert segment boundary</td><td><kbd>Ctrl+Alt+M</kbd></td></tr><tr><td>Show / hide window</td><td><kbd>Ctrl+Alt+H</kbd></td></tr>
 <tr><td>Bookmark in the live transcript</td><td><kbd>Ctrl+Alt+K</kbd></td></tr><tr><td>Caption bar on/off</td><td>not set (choose one in Options &gt; Hot-keys)</td></tr>
 </table>
-<p>Change them in <b>Options &gt; Hot-keys</b>. A key shown in red is already taken by another program. <b>Push-to-talk</b> records only while its key is held. On many European keyboards <kbd>Ctrl+Alt</kbd>+letter is AltGr; choose <kbd>Ctrl+Shift</kbd> or <kbd>Win</kbd> combinations there. A short beep confirms start/stop when the window is hidden.</p>
+<p>Change them, and give keys to the other actions, in <b>Options &gt; Hot-keys</b> (<a href="#opt-hotkeys">every action and setting</a>). A key shown in red is already taken by another program. <b>Push-to-talk</b> records only while its key is held. On many European keyboards <kbd>Ctrl+Alt</kbd>+letter is AltGr; choose <kbd>Ctrl+Shift</kbd> or <kbd>Win</kbd> combinations there.</p>
 
 <h2 id="external">Foot pedals and external devices</h2>
-<p>Options &gt; External Devices replaces the old PC game port:</p>
-<ul>
-<li><b>Game controllers</b> (USB gamepads, joysticks, button boxes): any button, axis or hat.</li>
-<li><b>USB foot pedals</b> (HID): a built-in profile covers the VEC Infinity pedal; for others, select a mapping row, click <b>Learn</b> and press the pedal.</li>
-<li><b>Serial ports</b>: CTS, DSR, DCD and RI as inputs (e.g. a radio's squelch output with <i>Record while active</i>); DTR/RTS as outputs that follow Recording, Armed or Playing (e.g. an "on air" lamp). A switch between DTR and an input line registers as active.</li>
-</ul>
-<p>Pedals that type keys can be bound in Hot-keys instead. Typical transcription setup: left = Rewind (hold), middle = Play while held, right = Fast Forward (hold).</p>
+<p><b>Options &gt; External devices</b> lets a USB foot pedal, a game controller or button box, or a serial-port line control the program, and can switch a serial line while the program records or plays, for example to light an &ldquo;on air&rdquo; lamp. Every setting, three worked examples and the wiring of a switch are in <a href="#opt-external">Options: External devices</a>. Pedals that type keys can be bound in Hot-keys instead.</p>
 
 <h2 id="schedule">Timed and scheduled recording</h2>
-<p><b>Control &gt; Timed Recording</b> records for a set time from now. <b>Control &gt; Schedule</b> starts and stops recordings by itself (once, daily, weekdays, weekly or monthly), each with its own Vox, device, format and file names. Schedules run while the app is open or in the tray; if the PC was asleep, a recording starts late when no more than 5 minutes have passed.</p>
-<p>Recordings can also stop by themselves after a period of silence or at a clock time (Options &gt; Recording).</p>
+<p><b>Control &gt; Timed Recording</b> records for a set time from now. <b>Control &gt; Schedule</b> starts and stops recordings by itself (once, daily, weekdays, weekly or monthly), each with its own Vox, device, format and file names. Schedules run while the app is open or in the tray; if the PC was asleep, a recording starts late when no more than 5 minutes have passed (<a href="#set-sched.late_minutes">Late start window</a>).</p>
+<p>If a schedule's recording device is not connected when it should start, the recording uses the system default device instead, or, with <a href="#set-dev.wait">If the device is missing, wait for it</a> ticked, starts as soon as the device is connected and still ends at the scheduled time.</p>
+<p>Recordings can also stop by themselves after a period of silence or at a clock time (<a href="#opt-recording">Options: Recording</a>).</p>
 
 <h2 id="cli">Command line</h2>
-<p>Use <code>vrp.exe</code> (next to <code>VoiceRecorderPro.exe</code>) from a Command Prompt, a script or a desktop shortcut:</p>
+<p>Use <code>vrp.bat</code>, in the <code>VoiceRecorderPro</code> folder next to <code>run.bat</code>, from a Command Prompt opened in that folder, a script or a desktop shortcut:</p>
 <pre>vrp record --duration 0:30:00 --format wav     start recording (starts the app if needed)
 vrp pause | vrp resume | vrp stop
 vrp status --json
@@ -210,18 +201,232 @@ vrp devices
 vrp schedule add --name Morning --start 2026-10-21T09:00 --duration 0:30:00 --repeat weekdays
 vrp record --headless                           record without any window; Ctrl+C saves and stops
 vrp record --layout split                       microphone left, computer audio right (--layout mix: mixed)</pre>
-<p>Exit codes: 0 ok, 1 usage error, 2 device error, 3 file error, 4 not running, 5 busy. <b>Options &gt; Recording &gt; Run after each file is finished</b> runs your own command with <code>{path}</code>, <code>{duration_s}</code>, <code>{segments}</code> and <code>{start_iso}</code>.</p>
+<p>Exit codes: 0 ok, 1 usage error, 2 device error, 3 file error, 4 not running, 5 busy. <a href="#set-rec.after_command">Run after each file is finished</a> runs your own command for every finished recording.</p>
+
+<h2 id="options">Options reference</h2>
+<p><b>Control &gt; Options</b> has one tab for each area below. <b>OK</b> saves and closes, <b>Apply</b> saves and keeps the window open, <b>Cancel</b> forgets the changes. In each table, the default is in <strong>bold</strong>; &ldquo;Tick&rdquo; is a tick box. Changes apply from the next recording unless the row says otherwise.</p>
+<table class="ref">
+<tr><th>Button</th><th>Values</th><th>What it does</th></tr>
+<tr id="set-buttons.export"><td>Export…</td><td>A <code>.vrpsettings</code> file</td><td>Saves all settings, including hot-keys, sound devices, pedal profiles and schedules, to a file. Use it to back up your setup or to copy it to another PC.</td></tr>
+<tr id="set-buttons.import"><td>Import…</td><td>A <code>.vrpsettings</code> file</td><td>Loads a saved file. Values outside the allowed range are corrected, and the program lists which ones.</td></tr>
+<tr id="set-buttons.restore"><td>Restore defaults</td><td>Button</td><td>Asks, then resets <b>only the tab that is open</b> to its defaults. Other tabs keep their settings.</td></tr>
+</table>
+
+<h3 id="opt-general">General</h3>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-general.theme"><td>Theme</td><td><strong>Follow Windows</strong> / Light / Dark</td><td>Follow Windows uses the light or dark app mode set in Windows (Settings &gt; Personalization &gt; Colors). Choose Light or Dark when the program should keep one look whatever Windows uses.</td></tr>
+<tr id="set-general.start_minimised"><td>Start minimised to the tray</td><td>Tick · <strong>Off</strong></td><td>Every time you start the program, it starts with only its tray icon, without opening the window; click the icon to open it. For a recorder that waits in the background for schedules and hot-keys.</td></tr>
+<tr id="set-general.run_at_login"><td>Start when I sign in to Windows</td><td>Tick · <strong>Off</strong></td><td>Adds the program to Windows start-up for your account, so schedules and global hot-keys work from the moment you sign in. Started this way, it always starts in the tray. Turn it off if you start the program yourself when you need it.</td></tr>
+<tr id="set-general.close_to_tray"><td>Closing the window keeps the app running in the tray</td><td>Tick · <strong>On</strong></td><td>On: the window's close button only hides the window; recording, schedules and hot-keys go on, and the tray icon brings the window back. Off: closing exits the program, after asking if a recording is running. Turn it off if you never record in the background.</td></tr>
+<tr id="set-general.always_on_top"><td>Keep the window on top of other windows</td><td>Tick · <strong>Off</strong></td><td>The window stays above other programs. Useful when you watch the meters or use the transport buttons while typing in another program.</td></tr>
+<tr id="set-general.notifications"><td>Show notifications</td><td>Tick · <strong>On</strong></td><td>Small tray notifications for events such as a device lost or back, low disk space, a scheduled recording starting and a recording stopping by itself. Problems that need your attention still appear in a message box (or as a tray message while the window is hidden). Turn off during presentations.</td></tr>
+<tr id="set-general.user_name"><td>Your name (saved in file tags)</td><td>Text · <strong>empty</strong></td><td>Written as the Artist tag of every new recording, so media players and file properties show who recorded it. Leave it empty if recordings are shared outside your organization.</td></tr>
+<tr id="set-general.language"><td>Language</td><td><strong>Follow Windows (English)</strong> / English</td><td>The language of the program's own menus and messages. Only English is available in this version, so both choices give English. (The language of the live transcript is set in the Transcript tab.)</td></tr>
+</table>
+
+<h3 id="opt-recording">Recording</h3>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-rec.src_mic"><td>Sources</td><td>Microphone and computer audio / <strong>Microphone only</strong> / Computer audio only</td><td>What is recorded; the same as the Mic and Computer tick boxes in the main window. Computer audio is whatever plays through the Windows default output (a call, a video). Both are mixed into one track unless Format &gt; Channels is Separate. Record a call with <em>Microphone and computer audio</em>, and wear a headset so the call is not picked up twice.</td></tr>
+<tr id="set-rec.system_gain_db"><td>Computer audio level</td><td>−20 to +20 dB · <strong>0 dB</strong></td><td>Raises or lowers computer audio before it is mixed with the microphone; the microphone is not changed. Lower it when the other side of a call is much louder than your voice in the recording, raise it when they are hard to hear.</td></tr>
+<tr id="set-rec.folder"><td>Recordings folder</td><td>Folder · <strong>Documents\VRP Recordings</strong></td><td>Where new recordings are saved. <em>Open</em> shows the folder. A network drive works, but recordings can drop out if the network is slow; set a Fallback local folder so recording goes on if the drive disappears.</td></tr>
+<tr id="set-rec.fallback_folder"><td>Fallback local folder</td><td>Folder · <strong>%LOCALAPPDATA%\VoiceRecorderPro\Recordings (fallback)</strong></td><td>Used when the recordings folder cannot be written (a network drive gone, a USB drive pulled out) or when the disk falls more than 30 seconds behind. Recording continues there in a new file, and a notification says so. Choose a folder on the PC's own drive.</td></tr>
+<tr id="set-rec.pattern"><td>File names</td><td>Pattern · <strong>VOX{yyyy}{mm}{dd}-{n3}</strong></td><td>How new recordings are named. Tokens: <code>{yyyy}</code> <code>{yy}</code> year; <code>{mm}</code> month number; <code>{Mon}</code> <code>{Month}</code> month name (short, full); <code>{dd}</code> day; <code>{HH}</code> <code>{MM}</code> <code>{SS}</code> time; <code>{n}</code> <code>{n3}</code> the lowest free number (plain, or with three digits); <code>{host}</code> this computer's name; <code>{device}</code> the recording device; <code>{tag}</code> the Tag below; <code>{Name}</code> the schedule's name. A <code>/</code> makes subfolders. The preview under the field shows an example. Without a number token, a clash adds <code>_2</code>, <code>_3</code>.</td></tr>
+<tr id="set-rec.tag"><td>Tag ({tag})</td><td>Text · <strong>empty</strong></td><td>A word put into file names wherever the pattern has <code>{tag}</code>, for example a room or project name. Change it when you move to another room or project.</td></tr>
+<tr id="set-rec.comment"><td>Comment (saved in tags)</td><td>Text · <strong>empty</strong></td><td>Saved in the Comment tag of every new recording, for a note that travels with the file, such as the project or case number.</td></tr>
+<tr id="set-rec.open_file_action"><td>When Record is pressed with a file open</td><td><strong>Append a new segment</strong> / Start a new file / Ask</td><td>Append adds the new recording to the open file as a new segment (only when its format and channels match; otherwise a new file starts). Start a new file always gives a new file. Ask lets you choose each time. Choose Start a new file if every press of Record should give its own file.</td></tr>
+<tr id="set-rec.timestamps"><td>Time-stamp segments (wall-clock start time)</td><td>Tick · <strong>On</strong></td><td>Labels each segment with the date and time it started, inside the file, so you can find &ldquo;what was said at 10:15&rdquo;. Leave it on; turn it off only if the clock time should not be stored.</td></tr>
+<tr id="set-rec.rollover.size_mb"><td>When the file reaches</td><td><strong>Off</strong> or 1–3,900 MB</td><td>Ends the file at this size. 3,900 MB is the highest because WAV files cannot pass 4 GB. What happens then is set by the next row.</td></tr>
+<tr id="set-rec.size_action"><td>… then</td><td><strong>then continue in a new file</strong> / then stop recording</td><td>Continue starts the next file at once, with nothing lost between the two files. Stop ends the recording. Use Continue for a long recording you want in pieces that are easy to copy; use Stop to cap how much one recording can use.</td></tr>
+<tr id="set-rec.rollover.minutes"><td>After recording for</td><td><strong>Off</strong> or 1–1,440 min</td><td>Starts a new file after this many minutes of recording, with nothing lost between files. For example 60 gives one file per hour of recording.</td></tr>
+<tr id="set-rec.rollover.midnight"><td>At midnight</td><td>Tick · <strong>Off</strong></td><td>Starts a new file at midnight, so each file holds one day.</td></tr>
+<tr id="set-rec.rollover.every_hours"><td>Every</td><td><strong>Off</strong> or 1–24 hours, on the hour</td><td>Starts a new file at every Nth full hour of the clock: with 2, at 00:00, 02:00, 04:00 and so on. Unlike <em>After recording for</em>, the cut follows the clock, not the length of the recording.</td></tr>
+<tr id="set-rec.autostop.silence_min"><td>After silence of (Vox off)</td><td><strong>Off</strong> or 1–120 min</td><td>Stops the recording when nothing louder than the Vox threshold was heard for this many minutes. It works only with Vox off; with Vox on the recorder already waits quietly. For a dictation or a room recorder left running by mistake.</td></tr>
+<tr id="set-rec.autostop.clock"><td>At clock time (HH:MM)</td><td>Time · <strong>empty</strong> (off)</td><td>Stops the recording the next time the clock reaches this time, for example <code>17:30</code>. Leave empty for no stop time.</td></tr>
+<tr id="set-rec.disk_warn_mb"><td>Warn below</td><td>10–100,000 MB · <strong>500 MB</strong></td><td>When free space on the recordings drive falls below this, the disk line turns amber and a notification warns you. Raise it on a small or shared drive, so you are warned in time.</td></tr>
+<tr id="set-rec.disk_stop_mb"><td>Stop recording below</td><td>5–100,000 MB · <strong>100 MB</strong></td><td>Below this, recording stops and the file is saved, so the drive never fills up completely; a new recording can start once free space is above the warning level again. It must be lower than Warn below; if not, Warn below is raised to 50 MB above it when you press OK.</td></tr>
+<tr id="set-rec.sidecar_json"><td>Also write a .segments.json file next to each recording</td><td>Tick · <strong>Off</strong></td><td>Writes a small text file named like <code>VOX20261123-001.mp3.segments.json</code> that lists each segment's start (in the file and by the clock) and the file's tags. Only for scripts or other programs that need the segments; the segments are in the recording itself anyway.</td></tr>
+<tr id="set-rec.after_command"><td>Run after each file is finished</td><td>Command · <strong>empty</strong> (off)</td><td>Runs your command when a recording file is finished, without a window, for up to 5 minutes. <code>{path}</code> (the file, already in quotes), <code>{duration_s}</code>, <code>{segments}</code> and <code>{start_iso}</code> are filled in. The command runs without the command prompt, so commands built into it, such as <code>copy</code> or <code>move</code>, need <code>cmd /c</code> in front. If the command cannot start or ends with an error, a notification says so and the log has the details.</td></tr>
+</table>
+<div class="case" id="case-names"><b>Example — one folder per month, with the room in the name.</b> File names <code>{yyyy}/{mm}/{tag}-{dd}-{n3}</code> and Tag <code>Room3</code> give <code>2026\11\Room3-23-001.mp3</code> inside the recordings folder.</div>
+<div class="case"><b>Example — a 24-hour radio log.</b> Vox off, Every 1 hour: one file per clock hour, named by the date and time if the pattern has <code>{HH}</code>. With At midnight as well, the day's last file ends at midnight.</div>
+<div class="case"><b>Example — copy each finished file to an archive.</b> Run after each file is finished: <code>cmd /c copy {path} "D:\Archive"</code>. To run your own script instead: <code>"C:\Scripts\upload.bat" {path} {duration_s}</code>.</div>
+
+<h3 id="opt-format">Format</h3>
+<p>The same settings open when you click the format at the top right of the main window.</p>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-fmt.codec"><td>Format</td><td><strong>MP3 (small files)</strong> / WAV (uncompressed or telephone) / FLAC (lossless, compressed)</td><td>MP3 makes small files that play everywhere; it loses detail you rarely hear in speech. WAV keeps the sound exactly and plays everywhere, but files are large. FLAC keeps the sound exactly at about 60% of WAV's size. See the size table under <a href="#files">Files</a>.</td></tr>
+<tr id="set-fmt.rate"><td>Sample rate</td><td>MP3: 8, 11.025, 12, <strong>16 kHz</strong>, 22.05, 24, 32, 44.1, 48 kHz. WAV and FLAC: 8, 11.025, 16, 22.05, 32, 44.1, 48, 96 kHz</td><td>How often per second the sound is measured. 16 kHz covers speech well and is what speech recognition uses; 44.1 or 48 kHz covers music. Higher rates make larger files without making speech clearer. A rate the device does not offer is recorded at the device's own rate and converted.</td></tr>
+<tr id="set-fmt.channels"><td>Channels</td><td><strong>Mono</strong> / Stereo / Separate: microphone left, computer audio right</td><td>Mono is one channel: right for one microphone. Stereo keeps a stereo microphone's two sides, or two inputs of an interface (see <a href="#set-dev.input_channels">input channels</a>), at twice the size. Separate puts your microphone alone on the left and computer audio alone on the right, for calls you want to transcribe (<a href="#separate">Separate channels</a>).</td></tr>
+<tr id="set-fmt.mp3.mode"><td>MP3 mode</td><td><strong>Constant bitrate (CBR)</strong> / Variable bitrate (VBR)</td><td>CBR uses the same bitrate all the time, so the size per minute is fixed and easy to predict. VBR spends more on complex sound and less on silence, giving a smaller file for the same quality. Keep CBR unless file size matters more than a predictable size.</td></tr>
+<tr id="set-fmt.mp3.kbps"><td>Bitrate (CBR)</td><td>8–160 kbit/s at 8–24 kHz; 32–320 kbit/s at 32–48 kHz · <strong>32 kbit/s</strong></td><td>How much data each second of MP3 gets. 32 kbit/s is plenty for one voice at 16 kHz; 64 kbit/s for Separate channels or several voices; 128 kbit/s or more for music. Doubling the bitrate doubles the file size.</td></tr>
+<tr id="set-fmt.mp3.vbr_q"><td>VBR quality</td><td>0–9 · <strong>5</strong></td><td>Shown with VBR. 0 is the best quality and the largest file, 9 the smallest. 5 suits speech; choose 2 or lower for music.</td></tr>
+<tr id="set-fmt.wav_subtype"><td>Encoding (WAV)</td><td>8-bit PCM / <strong>16-bit PCM</strong> / 24-bit PCM / 32-bit float / µ-law 8-bit (telephone) / A-law 8-bit (telephone)</td><td>16-bit is CD quality and right for nearly everything. 24-bit and 32-bit float leave headroom for editing loud or quiet recordings later. 8-bit, µ-law and A-law are small, telephone-quality formats; choose µ-law or A-law only if a telephone or dictation system asks for them.</td></tr>
+<tr id="set-fmt.flac_bits"><td>Bit depth (FLAC)</td><td><strong>16-bit</strong> / 24-bit</td><td>24-bit keeps more detail for later editing, at a larger size. Keep 16-bit for speech.</td></tr>
+<tr id="set-fmt.flac_level"><td>Compression (FLAC)</td><td>0–8 · <strong>5</strong></td><td>Higher compresses a little more but saves more slowly. It never changes the sound: every level is lossless. Keep 5.</td></tr>
+<tr id="set-fmt.gain_db"><td>Input gain</td><td>−20 to +20 dB · <strong>0 dB</strong></td><td>Raises or lowers the microphone before Vox and the file (Vox sees the changed level). Use it for a microphone that stays very quiet even at full level in Windows' sound settings. Too much gain clips: the meter's top turns red and loud words distort. Set the level in Windows first.</td></tr>
+<tr id="set-fmt.highpass"><td>High-pass filter at 80 Hz (removes rumble and DC offset)</td><td>Tick · <strong>Off</strong></td><td>Removes very low sound below 80 Hz: desk bumps, traffic and air-conditioning rumble. Voices are hardly affected. Turn on for a microphone on a desk or near a road, or when rumble starts Vox recordings.</td></tr>
+<tr id="set-fmt.denoise"><td>Noise suppression</td><td>Tick · <strong>Off</strong></td><td>Removes steady background noise from the microphone (<a href="#cleanup">Clean-up</a>). Adds about 0.2 s of delay and some processor work.</td></tr>
+<tr id="set-fmt.level"><td>Automatic level</td><td>Tick · <strong>Off</strong></td><td>Brings near and far voices to a similar loudness (<a href="#cleanup">Clean-up</a>). For a meeting with one microphone in the middle of the table.</td></tr>
+<tr id="set-fmt.keep_original"><td>Also keep an untouched copy</td><td>Tick · <strong>On</strong></td><td>Available when noise suppression or automatic level is on: also saves the sound as it came in, as <code>&lt;name&gt;-original</code> in the same format. Turn off to save disk space once you trust the clean-up.</td></tr>
+</table>
+<div class="case"><b>Example — a meeting you will transcribe.</b> MP3, 16 kHz, Mono, 64 kbit/s: clear speech at about 0.5 MB per minute. For a Teams or Zoom call with a headset, choose Channels &gt; Separate instead, so your voice and the other side are kept apart.</div>
+<div class="case"><b>Example — music or a recording you will edit.</b> WAV 24-bit or FLAC, 48 kHz, Stereo; leave Input gain at 0 dB and set the level in Windows, so loud passages do not clip.</div>
+
+<h3 id="opt-vox">Vox</h3>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-vox.enabled"><td>Voice activation on (record only while there is sound)</td><td>Tick · <strong>On</strong></td><td>On: after you press Record, the recorder waits and records only while there is sound, in segments. Off: it records everything from Record to Stop. Same as the Vox button. Turn it off for meetings, where quiet speakers could fall below the threshold.</td></tr>
+<tr id="set-vox.threshold"><td>Threshold</td><td>0–100 · <strong>4</strong></td><td>How loud sound must be to start recording; 0 records any sound. The value in dBFS is shown next to it. <b>Calibrate…</b> measures 5 seconds of quiet in your room and suggests a threshold just above it; <em>Apply</em> sets it. Raise the threshold if background noise starts recordings; lower it if quiet speech is missed. Calibrate again after moving to another room.</td></tr>
+<tr id="set-vox.attack_ms"><td>Attack time</td><td>0–500 ms · <strong>20 ms</strong></td><td>How long sound must stay above the threshold before a segment starts. Raise to 50–100 ms if clicks, a door or a keyboard start recordings. The pre-roll keeps the first syllable either way.</td></tr>
+<tr id="set-vox.hang_s"><td>Hang time</td><td>0.2–30 s · <strong>2.0 s</strong></td><td>How long the recorder keeps recording after the sound stops, so pauses inside speech do not end the segment. Raise to 4–5 s for slow speakers or a two-way radio, so a question and its reply stay in one segment; lower it for dictation with clear breaks.</td></tr>
+<tr id="set-vox.preroll_ms"><td>Pre-roll</td><td>0–5,000 ms · <strong>300 ms</strong></td><td>Sound kept from just before the trigger, so the first syllables are not cut. Raise it if first words are still clipped.</td></tr>
+<tr id="set-vox.min_seg_s"><td>Minimum segment</td><td>0–5 s · <strong>0.5 s</strong></td><td>Sound bursts shorter than this are thrown away (a cough, a bump). Lower it if short answers such as &ldquo;yes&rdquo; are lost.</td></tr>
+<tr id="set-vox.window_ms"><td>Detection window</td><td>5–50 ms · <strong>20 ms</strong></td><td>How much sound is averaged to judge its level. A shorter window reacts to very short sounds; a longer one is calmer and ignores clicks. Rarely needs changing.</td></tr>
+<tr id="set-vox.mode"><td>Each activation starts</td><td><strong>A new segment in the same file</strong> / A new file</td><td>A new segment keeps everything from one Record press in one file, with a mark at each activation. A new file saves every activation as its own file, for example one file per radio call or per caller.</td></tr>
+<tr id="set-vox.gap_ms"><td>Silence between segments on playback</td><td>0–2,000 ms · <strong>0 ms</strong></td><td>Adds a short silence between segments when you play a Vox recording, so sentences recorded minutes apart do not run into each other. The file is not changed.</td></tr>
+<tr id="set-ui.meter_scale"><td>Level scale</td><td><strong>Linear 0–100</strong> / Decibels (−60 to 0 dBFS)</td><td>How the meters, the level number and the threshold number are shown. The threshold itself is the same either way. Choose Decibels if you are used to audio software.</td></tr>
+<tr id="set-vox.disabled"><td>Disable Vox (always record continuously)</td><td>Tick · <strong>Off</strong></td><td>Turns voice activation off until you untick it, also for schedules set to use Vox, and greys out the Vox button (the Vox hot-key then does nothing). Unlike the Vox button, it cannot be undone by a click or a key press. For a PC that should always record everything.</td></tr>
+<tr id="set-vox.hidden"><td>Hide the Vox controls in the main window</td><td>Tick · <strong>Off</strong></td><td>Removes the Vox slider, number and button from the main window for a simpler window; Vox keeps working as set here.</td></tr>
+</table>
+<div class="case"><b>Example — dictation.</b> Vox on, Calibrate in your usual room, Hang time 1.5 s, Each activation starts = A new segment: pauses to think are left out, and each burst of speech is a segment you can jump to with <kbd>PgUp</kbd>/<kbd>PgDn</kbd>.</div>
+<div class="case"><b>Example — a two-way radio or a phone line.</b> Hang time 4–5 s so a question and its reply stay together, Attack time 50 ms so static clicks do not start recordings, and Each activation starts = A new file for one file per call.</div>
+
+<h3 id="opt-playback">Playback</h3>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-play.volume"><td>Volume</td><td>0–100% · <strong>100%</strong></td><td>The playback level of the program; the recording is not changed. Also with the Volume up and down hot-keys.</td></tr>
+<tr id="set-play.speed"><td>Speed (pitch kept)</td><td>50–200% · <strong>100%</strong></td><td>Plays slower or faster without changing the pitch of voices. Slow down to 70–80% when typing up fast speech; speed up to skim.</td></tr>
+<tr id="set-play.backspace_s"><td>Auto-backspace on resume</td><td>Off or 0.5–10 s · <strong>2.0 s</strong></td><td>Each time playback resumes after a pause, it first steps back this far, so you hear the last words again before typing on. Set Off if you do not transcribe.</td></tr>
+<tr id="set-play.skip_s"><td>Skip step (tap Rewind/FF)</td><td>1–60 s · <strong>5 s</strong></td><td>How far a tap on Rewind or Fast Forward jumps (holding them scans instead). Shorter for transcription, longer for skimming long recordings.</td></tr>
+<tr id="set-play.audible_scan"><td>Hear the audio while scanning (hold Rewind/FF)</td><td>Tick · <strong>On</strong></td><td>While you hold Rewind or Fast Forward you hear short snippets, which helps to find a place by ear. Turn off if the sound is distracting.</td></tr>
+<tr id="set-play.at_end"><td>At the end of the file</td><td><strong>Stay at the end</strong> / Return to the start</td><td>Where the position goes when playback reaches the end. Return to the start for recordings you play many times.</td></tr>
+</table>
+
+<h3 id="opt-hotkeys">Hot-keys</h3>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-hotkeys.bindings"><td>Keys and Scope for each action</td><td>A key combination per action · Scope <strong>Global</strong> / Window only</td><td>Click a Keys box and press the combination; the clear button removes it. <b>Global</b> keys work while any program has the focus; they need Ctrl, Alt or Win (function keys, number-pad keys and media keys excepted), so typing is never blocked. <b>Window only</b> keys work only while Voice Recorder Pro's window is active, for keys other programs also use. Status shows &ldquo;OK&rdquo;, or a ⚠ when another program already uses the key. If you press a key that another action has, the program asks whether to move it.</td></tr>
+<tr id="set-hotkeys.media_keys"><td>Respond to keyboard media keys (Play/Pause, Stop, Previous, Next)</td><td>Tick · <strong>Off</strong></td><td>The keyboard's Play/Pause and Stop keys play and stop recordings; Previous and Next jump between segments. Leave it off if another media player should keep those keys.</td></tr>
+<tr id="set-hotkeys.tones"><td>Beep when recording starts/stops</td><td><strong>When the window is hidden</strong> / Always / Never</td><td>A short beep confirms that a hot-key started or stopped recording, so you know it worked without looking. Never for quiet rooms or when the beep would be recorded by another device.</td></tr>
+<tr id="set-hotkeys.tone_volume"><td>Beep volume</td><td>0–100% · <strong>30%</strong></td><td>How loud the beep is, compared with the full Windows volume. Lower it if the beep startles people in a call.</td></tr>
+</table>
+<p>The actions, with their default keys (&ldquo;—&rdquo; = no key until you give one):</p>
+<table>
+<tr><th>Action</th><th>Default</th><th>Action</th><th>Default</th></tr>
+<tr><td>Record / Pause recording</td><td>Ctrl+Alt+R</td><td>Push-to-talk (records while held)</td><td>—</td></tr>
+<tr><td>Stop</td><td>Ctrl+Alt+S</td><td>Play / Pause</td><td>Ctrl+Alt+P</td></tr>
+<tr><td>Rewind (tap jumps, hold scans)</td><td>Ctrl+Alt+B</td><td>Fast Forward (tap jumps, hold scans)</td><td>Ctrl+Alt+F</td></tr>
+<tr><td>Skip back</td><td>—</td><td>Skip forward</td><td>—</td></tr>
+<tr><td>Previous segment</td><td>—</td><td>Next segment</td><td>—</td></tr>
+<tr><td>Vox on/off</td><td>Ctrl+Alt+V</td><td>Microphone on/off (recording source)</td><td>—</td></tr>
+<tr><td>Computer audio on/off (recording source)</td><td>—</td><td>Set In mark</td><td>Ctrl+Alt+I</td></tr>
+<tr><td>Set Out mark</td><td>Ctrl+Alt+O</td><td>Extract selection to file</td><td>—</td></tr>
+<tr><td>Insert segment boundary</td><td>Ctrl+Alt+M</td><td>Bookmark in the live transcript</td><td>Ctrl+Alt+K</td></tr>
+<tr><td>Caption bar on/off</td><td>—</td><td>New recording</td><td>—</td></tr>
+<tr><td>Speed down (5%)</td><td>—</td><td>Speed up (5%)</td><td>—</td></tr>
+<tr><td>Volume down (10%)</td><td>—</td><td>Volume up (10%)</td><td>—</td></tr>
+<tr><td>Show / hide main window</td><td>Ctrl+Alt+H</td><td>Suspend / resume all hot-keys</td><td>—</td></tr>
+</table>
+<div class="case"><b>Example — dictating while typing in Word.</b> Give Push-to-talk a key such as <kbd>F9</kbd> (a function key works as a global key without Ctrl or Alt). Hold it to record, let go to pause; each burst is a new segment of the same file.</div>
+
+<h3 id="opt-external">External devices</h3>
+<p><b>External devices</b> lets a USB foot pedal, a game controller or button box, or a serial-port line control the program, and can switch a serial line while the program records or plays. The line at the top says which kinds this PC supports: game controllers, serial ports and USB HID pedals. Pedals that type keys (keyboard pedals) are set in <a href="#opt-hotkeys">Hot-keys</a> instead.</p>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-ext.enabled"><td>Use external devices</td><td>Tick · <strong>On</strong></td><td>On: every mapping and output below works, also while the window is hidden. Off: none of them does, but the table is kept. Turn off to stop a pedal from acting without losing its setup.</td></tr>
+<tr id="set-ext.profiles"><td>Profile, Load, Save as…, Delete</td><td>Three built-in profiles, plus the ones you save</td><td>A profile is a complete table of mappings and outputs. Built in: <em>Transcription pedal - VEC Infinity IN-USB-2/3</em>; <em>Radio squelch on COM1 CTS (record while active)</em>; <em>Game controller - buttons 1-3 as Rewind / Play / Fast Forward</em>. <b>Load</b> replaces the current table with the chosen profile. <b>Save as…</b> stores the current table under a name; <b>Delete</b> removes a saved profile (the built-in ones stay). Start from the built-in profile closest to your device, change it, and save it under your own name.</td></tr>
+<tr id="set-ext.detected"><td>Detected devices, Refresh</td><td>List of devices found now</td><td>Select a device to see, on the right, which of its inputs are active at this moment, for example &ldquo;Bit 1&rdquo; or &ldquo;Button 3&rdquo;. Press a pedal and watch the list to learn which input it is, or to check that it works at all. <b>Refresh</b> after plugging a device in.</td></tr>
+<tr id="set-ext.mappings"><td>Mappings: Device, Input, Trigger, Invert, Debounce, Axis %, Action</td><td>One row per input; Add, Remove, Learn</td><td>Each row links one input to one action; the columns are explained below. <b>Learn</b>: select a row, click Learn, and press the pedal, button or switch within 10 seconds; Device and Input are filled in. A device that is not connected stays in the table and works again when it is plugged in.</td></tr>
+<tr id="set-ext.outputs"><td>Outputs: When, Port, Line, Test</td><td>When: <strong>Recording</strong> / Armed (Vox waiting) / Playing · Line: DTR / <strong>RTS</strong></td><td>A serial control line that is switched on while the program is in that state, and off otherwise. Port is the COM port. <b>Test</b> switches the line on and off by hand, to check the wiring. Add output and Remove output change the list.</td></tr>
+<tr id="set-ext.on_loss"><td>If a device disconnects</td><td><strong>Keep the current recording/playback state</strong> / Treat it as the input being released</td><td>Keep: pulling a pedal's cable changes nothing; what was playing or recording goes on. Treat as released: actions set to While held or Level end, as if the pedal were let go. Keep the default for transcription; choose Treat as released for <em>Record while active</em>, so a radio recording does not go on recording after its serial adapter is unplugged.</td></tr>
+<tr id="set-ext.suspend_with_hotkeys"><td>&ldquo;Suspend all hot-keys&rdquo; also suspends external devices</td><td>Tick · <strong>Off</strong></td><td>When ticked, the hot-key action Suspend / resume all hot-keys also turns the devices off until you resume. Tick it if you suspend hot-keys to use the same game controller in a game.</td></tr>
+</table>
+<p>The columns of a mapping row:</p>
+<table class="ref">
+<tr><th>Column</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr><td>Device, Input</td><td>Game controllers: Button 1–32, axes X Y Z R U V in each direction (X+, X−, …), POV Up/Down/Left/Right. USB pedals: Bit 0–63. Serial ports: CTS, DSR, DCD, RI</td><td>Which device and which of its inputs. Use Learn rather than choosing by hand.</td></tr>
+<tr><td>Trigger</td><td><strong>On press</strong> / On release / While held (press + release) / Level (active / inactive)</td><td>On press: the action runs once when the input becomes active. On release: once when it is let go. While held: the action starts on press and ends on release. Level: the same as While held, for a signal that stays on for minutes, such as a radio's squelch line. Use While held for Rewind, Fast Forward, Play while held and Push-to-talk; On press for Record/Pause, Stop, Bookmark and other one-step actions; Level for Record while active.</td></tr>
+<tr><td>Invert</td><td>Tick · <strong>Off</strong></td><td>Swaps active and inactive. For a normally-closed pedal or switch, or a squelch output that is low while the radio receives.</td></tr>
+<tr><td>Debounce</td><td>0–500 ms · <strong>20 ms</strong></td><td>The input must stay changed this long before it counts. Raise it to 50–100 ms when a mechanical switch or a noisy line triggers the action twice; every action is then delayed by that much.</td></tr>
+<tr><td>Axis %</td><td>1–100 · <strong>50</strong></td><td>For axes only (a stick or an analogue pedal): how far it must move before it counts as pressed. Lower it for a pedal that does not travel fully; raise it if a light touch already triggers.</td></tr>
+<tr><td>Action</td><td>Every hot-key action except Show / hide main window and Suspend / resume all hot-keys, plus Play while held (release pauses) and Record while active</td><td><b>Play while held</b> plays while the input is active and pauses when it is let go. <b>Record while active</b> records while the input is active and pauses when it drops; Vox is off for these recordings, and each burst is a new segment of the same file.</td></tr>
+</table>
+<p><b>Wiring a switch to a serial port.</b> The program drives DTR high as a supply voltage. A switch or relay contact between DTR and CTS, DSR, DCD or RI registers as active. DTR then cannot also be used as an output.</p>
+<div class="case" id="case-pedal"><b>Example 1 — typing up a recording with a three-pedal transcription foot control.</b> Plug in the pedal, choose the profile <em>Transcription pedal - VEC Infinity IN-USB-2/3</em> and click Load (for another pedal, Learn its three pedals). Left = Rewind (While held), middle = Play while held, right = Fast Forward (While held). With Playback &gt; Auto-backspace at 2 s, each time you lift your foot and press again, playback steps back 2 seconds so you hear the last words again.</div>
+<div class="case"><b>Example 2 — recording a radio channel.</b> Connect the receiver's squelch output to CTS of a USB-serial adapter (a switch-type output goes between DTR and CTS). Load <em>Radio squelch on COM1 CTS (record while active)</em> and change COM1 to the adapter's port, in the mapping and in the output. It uses Trigger = Level and Debounce = 50 ms. Each transmission is recorded as one segment, and RTS switches on a lamp while recording. Choose <em>Treat it as the input being released</em> under If a device disconnects.</div>
+<div class="case"><b>Example 3 — an &ldquo;on air&rdquo; lamp.</b> Add output: When = Recording, Port = the COM port of a USB relay or lamp driver, Line = RTS. Press Test before the meeting to see the lamp come on.</div>
+<div class="case"><b>Example 4 — a game controller or button box as a remote.</b> Load the game controller profile, or Learn the buttons you want for Record / Pause recording, Bookmark in the live transcript and Stop, each with Trigger = On press.</div>
+
+<h3 id="opt-devices">Sound devices</h3>
+<p><b>Sound devices</b> decides which microphone or other input is recorded, which speakers or headphones play recordings, and how the program talks to them. Computer audio is not set here: it always records what plays through the Windows default output device. Changes made here while recording apply when the recording stops.</p>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-dev.host_api"><td>Driver (host API)</td><td>The drivers Windows offers, usually MME, Windows DirectSound, Windows WASAPI and Windows WDM-KS; the default is marked &ldquo;(default)&rdquo;</td><td>The way the program talks to sound devices. Each driver lists the same devices, sometimes under slightly different names (MME may shorten long names). After changing the driver, check the devices: one whose name differs under the new driver goes back to System default. Leave the default: it works with every device. Choose WASAPI for exclusive mode, or if a device records at the wrong level or rate with the default; choose WDM-KS only for a recording interface whose maker recommends it.</td></tr>
+<tr id="set-dev.input"><td>Recording device</td><td><strong>System default</strong> / each device, with its channels and rate</td><td>System default follows the recording device Windows uses, also when that changes later (a headset plugged in). A named device stays on that device whatever Windows does. Choose a named device when one microphone must always be used, such as a USB dictation microphone, so a headset plugged in for a call does not take over. Keep System default on a laptop that moves between a docking station, a headset and its own microphone. If a named device is not connected when recording starts, the program records from the system default instead and says so, unless <em>wait for it</em> below is ticked.</td></tr>
+<tr id="set-dev.output"><td>Playback device</td><td><strong>System default</strong> / each device</td><td>Where recordings play. Recording is not affected. Choose your headphones when you transcribe at a desk whose speakers are the Windows default, so other people do not hear the recording.</td></tr>
+<tr id="set-dev.input_channels"><td>Left / mono from input channel, Right from input channel</td><td><strong>Default</strong> / Channel 1, Channel 2, … (as many as the device has)</td><td>For a device with more than one input, such as a USB audio interface or a mixer. Default records the device's first input (or first two for Stereo). Channel n picks the input. In a Mono file the Left/mono input is recorded, and if Right is set too, the two are mixed. In a Stereo file Left/mono goes to the left channel and Right to the right. Leave both on Default for an ordinary microphone or headset.</td></tr>
+<tr id="set-dev.exclusive"><td>WASAPI exclusive mode (lowest latency; other apps lose the device)</td><td>Tick · <strong>Off</strong></td><td>Only with the WASAPI driver. The program takes the microphone for itself: no other program can use it while recording, and Windows does not process the sound. If the device refuses, the program records in shared mode and a notification says so. Leave it off on a PC used for calls, or Teams and Zoom lose the microphone; turn it on only for a dedicated recording PC or interface.</td></tr>
+<tr id="set-dev.wait"><td>If the device is missing, wait for it (unattended use)</td><td>Tick · <strong>Off</strong></td><td>Off: if the chosen recording device is not connected when a recording starts, the program records from the system default device and says so (if there is no recording device at all, it says that it cannot record). On: the program does not use another device. It waits, looks for the device every 10 seconds, and starts recording when it is connected. The line under the buttons says &ldquo;Waiting for &hellip; (Stop cancels)&rdquo;; Stop cancels, Record looks again at once. A scheduled recording that waits still ends at its scheduled time. Tick it for unattended or scheduled recordings that must come from one device, such as a USB microphone that may be plugged in late.</td></tr>
+<tr id="set-dev.fallback"><td>If the device is lost for 60 s</td><td><strong>Continue on the system default device</strong> / Stop recording</td><td>When the recording device stops sending sound during a recording (a cable pulled, a USB hub reset), the program closes the current segment and tries the same device again every 2 seconds; when it is back, recording continues in a new segment. If it has not come back after 60 seconds: Continue records from whatever device Windows uses; Stop ends the recording. If computer audio is also being recorded, it goes on in either case.</td></tr>
+<tr id="set-dev.test"><td>Test (record 3 s, play back)</td><td>Button</td><td>Records 3 seconds from the chosen recording device, plays them on the chosen playback device, and shows the peak level. &ldquo;No signal&rdquo; means nothing was heard: check Windows' microphone privacy setting and the mute switch. Stop recording and monitoring first.</td></tr>
+<tr id="set-dev.refresh"><td>Refresh</td><td>Button</td><td>Reads the device list again after you plug in a device. It closes all sound streams, so stop recording, monitoring and playback first.</td></tr>
+</table>
+<div class="case"><b>Example — two lapel microphones on a two-input interface.</b> Plug them into inputs 1 and 2, choose the interface as Recording device, set Left from Channel 1 and Right from Channel 2, and set Format &gt; Channels to Stereo. Each person is then on their own channel, which transcription software that treats each channel as a speaker can use. Do not combine this with Channels &gt; Separate, which puts all microphone inputs, mixed, on the left.</div>
+<div class="case"><b>Example — a microphone in input 2 only.</b> Set Left / mono from Channel 2 and record Mono, so the empty input 1 is not mixed in and the recording is not half as loud.</div>
+<div class="case"><b>Example — dictation that must not stop.</b> Keep <em>Continue on the system default device</em>: if the USB microphone's cable comes loose, the laptop's own microphone takes over after 60 seconds, and something is recorded rather than nothing.</div>
+<div class="case"><b>Example — a recording that must come from one source,</b> such as a radio receiver or a mixer feed. Choose that device by name, tick <em>wait for it</em>, and choose <em>Stop recording</em> if it is lost, so the laptop's microphone is never recorded instead without anyone noticing.</div>
+
+<h3 id="opt-transcript">Transcript</h3>
+<p>Needs the Live Transcript pack (<a href="#transcript">Live transcript</a>).</p>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-lt.enabled"><td>Transcribe while recording (live transcript)</td><td>Tick · <strong>Off</strong></td><td>Shows the words while you record and saves them as text. The same as Transcript &gt; Live Transcript On. Uses processor time; on an older PC, turn on Show words while they are spoken only if the text keeps up.</td></tr>
+<tr id="set-lt.pack"><td>Speech pack, Check pack files</td><td>Status · Button</td><td>Shows whether the Live Transcript pack is installed, which version, and where. Check pack files compares every file of the pack with its checksum and names any that is missing or damaged.</td></tr>
+<tr id="set-lt.language"><td>Language</td><td><strong>Automatic: English, Cantonese or Mandarin, also mixed</strong> / English / Cantonese / Mandarin</td><td>Leave Automatic for mixed English and Cantonese or Mandarin. Choose one language only if the automatic choice keeps getting it wrong, for example for a speaker with a strong accent.</td></tr>
+<tr id="set-lt.script"><td>Chinese characters</td><td><strong>Traditional (Hong Kong)</strong> / Traditional (Taiwan) / Simplified</td><td>How Chinese is written in the transcript. Cantonese is written in colloquial Cantonese characters such as 係, 喺 and 嘅.</td></tr>
+<tr id="set-lt.names"><td>Names and terms, Edit names…</td><td>A list of &ldquo;heard&rdquo; → &ldquo;correct&rdquo;</td><td>Corrects words the recogniser gets wrong every time, such as people's names, companies and products. Add an entry after you see the same mistake twice.</td></tr>
+<tr id="set-lt.save"><td>What to save</td><td>Audio and text / <strong>Text, with audio kept for checking</strong> / Text only</td><td>Which files are kept; see <a href="#transcript">What is saved</a>. Choose Text only when no sound may be kept at all; Vox segments, playback and editing then do not apply.</td></tr>
+<tr id="set-lt.keep_days"><td>Keep audio for checking for</td><td>1–365 days · <strong>30 days</strong></td><td>With Text, with audio kept for checking: after this many days the audio goes to the Recycle Bin and the transcript stays. Set it to how long you need to check transcripts against the sound.</td></tr>
+<tr id="set-lt.files_srt"><td>Also save subtitles (.srt) next to the audio</td><td>Tick · <strong>On</strong></td><td>Saves a subtitle file timed to the recording, so a media player shows the text in step with the sound. Turn off if you only need the .txt.</td></tr>
+<tr id="set-lt.encrypt"><td>Encrypt new recordings and transcripts with Windows encryption (EFS)</td><td>Tick · <strong>Off</strong></td><td>Only your Windows account can open new recordings and transcripts. Needs Windows 11 Pro, Enterprise or Education and an NTFS drive. Back up your encryption certificate, or the files cannot be opened after Windows is reinstalled.</td></tr>
+<tr id="set-lt.mask"><td>Mask phone, ID and card numbers and e-mail addresses in the transcript</td><td>Tick · <strong>Off</strong></td><td>Replaces phone numbers, Hong Kong ID numbers, card numbers and e-mail addresses with placeholders in the transcript (not in the audio). Turn on when transcripts are shared or kept longer than the audio.</td></tr>
+<tr id="set-lt.delete_days"><td>Delete transcripts after</td><td><strong>Never</strong> or 1–3,650 days</td><td>Transcripts (.txt and .srt) older than this go to the Recycle Bin. For organizations that keep notes only for a limited time.</td></tr>
+<tr id="set-lt.partial"><td>Show words while they are spoken (uses more processor time)</td><td>Tick · <strong>On</strong></td><td>Shows words before the speaker pauses, in italics, and corrects them at the pause. Turn off on a slow PC if the text falls behind; the text is still written at each pause.</td></tr>
+<tr id="set-lt.threads"><td>Processor threads</td><td>1–8 · <strong>2</strong></td><td>How many processor cores the speech engine may use. More keeps up better with fast speech but leaves less for other programs. Raise it if the text falls behind on a PC with many cores.</td></tr>
+<tr id="set-lt.priority"><td>Priority</td><td><strong>Below normal (recording first)</strong> / Normal</td><td>Below normal lets the recording and your other programs go first, so the text may fall behind on a busy PC but the recording never does. Normal keeps the text more up to date on a busy PC.</td></tr>
+<tr id="set-lt.sot_folder"><td>Secure Offline Transcriber</td><td>Folder · <strong>empty</strong></td><td>The Secure Offline Transcriber folder (the one with <code>run.bat</code>), for Transcript &gt; Open in Secure Offline Transcriber: proofreading, a larger model, Word export and summaries.</td></tr>
+</table>
+<div class="case"><b>Example — confidential interviews.</b> What to save = Text only, Mask numbers on, Delete transcripts after 90 days, and Windows encryption if the PC has Windows 11 Pro: no sound is kept, and the notes are removed when your policy says so.</div>
+<div class="case"><b>Example — minutes you check before sending.</b> Text, with audio kept for checking, 30 days: listen to unclear passages, then choose Transcript &gt; Mark Checked and Delete Audio.</div>
+
+<h3 id="opt-advanced">Advanced</h3>
+<table class="ref">
+<tr><th>Setting</th><th>Values</th><th>What it does, and when to change it</th></tr>
+<tr id="set-adv.blocksize"><td>Audio block size</td><td>256 / 512 / <strong>1024</strong> / 2048 / 4096</td><td>How much sound is handled at a time, in samples. Larger blocks are steadier on a busy PC; smaller ones make the meters react faster. Raise it when ⚠ appears on the disk line; lower it only on a fast, quiet PC.</td></tr>
+<tr id="set-adv.latency"><td>Latency</td><td><strong>High (most stable)</strong> / Low</td><td>How much the sound driver buffers. High rarely loses audio; Low reacts faster but may lose audio (⚠) when the PC is busy. Keep High.</td></tr>
+<tr id="set-rec.flush_s"><td>Write to disk every</td><td>1–30 s · <strong>1 s</strong></td><td>How often the recording is written to the file. Longer means less disk activity, but more is lost if the program or PC crashes. Keep 1 s.</td></tr>
+<tr id="set-rec.fsync_s"><td>Force to disk (fsync) every</td><td>1–30 s · <strong>1 s</strong></td><td>How often Windows is made to move the written data from its memory to the disk itself. Longer means less disk work, but more is lost in a power cut. Keep 1 s on a laptop or a PC without a backup power supply.</td></tr>
+<tr id="set-adv.log_level"><td>Log detail</td><td>DEBUG / <strong>INFO</strong> / WARNING / ERROR</td><td>How much the program writes to its log (<code>vrp.log</code>). DEBUG writes everything and makes large logs; use it only while reproducing a problem for a report, then set INFO again.</td></tr>
+<tr id="set-adv.log_days"><td>Keep logs for</td><td>1–365 days · <strong>14 days</strong></td><td>Older log files are deleted. Keep longer if you may need to look back at problems.</td></tr>
+<tr id="set-adv.folders"><td>Open log folder, Open settings folder</td><td>Buttons</td><td>Open the folders that hold the logs and the settings file, for example to send a log with a problem report.</td></tr>
+<tr id="set-sched.late_minutes"><td>Late start window for schedules</td><td>0–60 min · <strong>5 min</strong></td><td>A scheduled recording missed because the PC was asleep or the program was not yet running still starts if no more than this many minutes have passed; otherwise it is reported as missed. Raise it for a PC that wakes slowly; 0 starts only on time.</td></tr>
+</table>
 
 <h2 id="trouble">Troubleshooting</h2>
 <table>
 <tr><th>Problem</th><th>What to do</th></tr>
 <tr><td>"Windows did not allow access to the microphone"</td><td>Settings &gt; Privacy &amp; security &gt; Microphone: turn on <i>Let desktop apps access your microphone</i>.</td></tr>
-<tr><td>Meter does not move / "No signal"</td><td>Check the device in Options &gt; Sound Devices and use <b>Test</b>. Check the microphone is not muted in Windows Sound settings.</td></tr>
+<tr><td>Meter does not move / "No signal"</td><td>Check the device in Options &gt; Sound devices and use <b>Test</b>. Check the microphone is not muted in Windows Sound settings.</td></tr>
+<tr><td>"Recording device not found" and the recording uses another microphone</td><td>The chosen device was not connected, so the system default was used. Connect it and press Record again, or tick <a href="#set-dev.wait">If the device is missing, wait for it</a> so the program waits for it instead.</td></tr>
 <tr><td>Computer audio meter stays empty</td><td>Nothing is playing, or it plays on a device that is not the Windows default output (Settings &gt; System &gt; Sound &gt; Output). Recording follows the default device within about 2 seconds of a change. Computer audio is too loud or quiet next to your voice: <b>Options &gt; Recording &gt; Computer audio level</b>.</td></tr>
 <tr><td>Vox triggers on background noise</td><td>Raise the threshold or use Calibrate; enable the 80 Hz high-pass filter for rumble.</td></tr>
 <tr><td>First words are cut off</td><td>Increase Pre-roll, or lower the threshold.</td></tr>
 <tr><td>⚠ on the disk line</td><td>The PC was too busy and some audio was lost. Choose a larger block size and "High" latency in Options &gt; Advanced.</td></tr>
 <tr><td>A hot-key shows "In use by another application"</td><td>Pick a different combination.</td></tr>
+<tr><td>Run after each file is finished does nothing</td><td>A notification says why. Commands built into the command prompt, such as <code>copy</code>, need <code>cmd /c</code> in front. The log has the command's output.</td></tr>
 <tr><td>Live transcript: &ldquo;The Live Transcript pack is not installed&rdquo; or &ldquo;incomplete&rdquo;</td><td>Extract the pack zip for this version again into the folder that holds <code>VoiceRecorderPro</code>, choosing Replace. Options &gt; Transcript &gt; <b>Check pack files</b> names any damaged file.</td></tr>
 <tr><td>Live transcript: text falls far behind</td><td>Untick <b>Show words while they are spoken</b>, close other heavy programs, or raise <b>Processor threads</b> (Options &gt; Transcript). The recording itself is not affected.</td></tr>
 <tr><td>Live transcript: wrong language or characters</td><td>Set <b>Language</b> and <b>Chinese characters</b> in Options &gt; Transcript; add names to <b>Names and terms</b>.</td></tr>

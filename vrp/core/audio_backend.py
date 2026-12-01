@@ -74,6 +74,8 @@ class BaseBackend:
                 return d
         return None
 
+    exclusive_refused = False      # set by open_input when exclusive mode was refused and shared mode used
+
     def check_input(self, dev: DeviceInfo, rate: int, channels: int, exclusive: bool = False) -> bool:
         raise NotImplementedError
 
@@ -180,6 +182,7 @@ class SoundDeviceBackend(BaseBackend):
         return any(s in text for s in ("-9999", "Unanticipated host error", "-9996", "access", "Access"))
 
     def open_input(self, dev, rate, channels, blocksize, latency, callback, exclusive=False):
+        self.exclusive_refused = False
         try:
             s = self.sd.InputStream(samplerate=rate, blocksize=blocksize, device=dev.index, channels=channels,
                                     dtype="float32", latency=latency, callback=callback,
@@ -189,7 +192,9 @@ class SoundDeviceBackend(BaseBackend):
         except Exception as exc:
             if exclusive:
                 log.warning("exclusive mode refused (%s); falling back to shared mode", exc)
-                return self.open_input(dev, rate, channels, blocksize, latency, callback, False)
+                s = self.open_input(dev, rate, channels, blocksize, latency, callback, False)
+                self.exclusive_refused = True       # 1.1.6: the recorder tells the user
+                return s
             raise AudioError(f"Could not open {dev.name}: {exc}", privacy=self._privacy_hint(exc)) from exc
 
     def open_output(self, dev, rate, channels, blocksize, latency, callback):
@@ -311,6 +316,9 @@ class FakeBackend(BaseBackend):
         self.output_sink: list | None = None
         self.opened: list = []
         self.fail_input = False
+        self.extra_inputs: list[str] = []   # tests: more input devices, by name (a USB microphone plugged in)
+        self.no_inputs = False              # tests: no input device at all
+        self.refuse_exclusive = False       # tests: a device that refuses exclusive mode
         from vrp.core.loopback import music_bursts
         self.loopback_source = music_bursts()
         self.fail_loopback = False
@@ -324,7 +332,11 @@ class FakeBackend(BaseBackend):
 
     def devices(self, kind, host_api=None):
         if kind == "input":
-            return [DeviceInfo(0, "Fake Microphone", "Fake API", 2, 0, 48000.0, True, False)]
+            if self.no_inputs:
+                return []
+            return [DeviceInfo(0, "Fake Microphone", "Fake API", 2, 0, 48000.0, True, False),
+                    *[DeviceInfo(10 + i, n, "Fake API", 2, 0, 48000.0, False, False)
+                      for i, n in enumerate(self.extra_inputs)]]
         return [DeviceInfo(1, "Fake Speakers", "Fake API", 0, 2, 48000.0, False, True)]
 
     def check_input(self, dev, rate, channels, exclusive=False):
@@ -336,6 +348,7 @@ class FakeBackend(BaseBackend):
     def open_input(self, dev, rate, channels, blocksize, latency, callback, exclusive=False):
         if self.fail_input:
             raise AudioError("Fake input failure")
+        self.exclusive_refused = bool(exclusive and self.refuse_exclusive)
         s = FakeStream("input", rate, channels, blocksize, callback, self.source, self.realtime, None)
         s.start()
         self.opened.append(s)

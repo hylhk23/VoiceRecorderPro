@@ -44,6 +44,20 @@ Voice Recorder Pro sits quietly in the system tray and records the conversations
 
 ---
 
+## What's new in 1.1.6
+
+- **Windows come back on screen.** On a laptop used with external displays, the caption bar (and the main window) could stay out of sight after the displays were unplugged, and turning the caption bar off and on did not bring it back. Now a window left on a display that is no longer connected opens on a screen you can see, at start-up, when it is shown again, and as soon as a display is plugged in or out. A window on a display that is still connected stays where you put it.
+- **Pause and Resume say what they do.** The button under the transcript and in the caption bar reads **❚❚ Pause** while recording and **▶ Resume** while paused.
+- **The version in the title bar**, for example *Voice Recorder Pro (1.1.6)*, so you can see at a glance which version is running.
+- **Every setting explained in Help (F1).** A new Options reference covers every setting on every tab: what it does, its choices and default, and when to change it, with worked examples for Sound devices, External devices (foot pedals, a radio, an "on air" lamp), automatic new files, Vox timing and the transcript's privacy settings.
+- **Fixed:** **Options > Sound devices > If the device is missing, wait for it** did nothing, and a recording whose device was not connected did not start at all. Now, without the tick, the recording uses the system default device and a notification says so; with the tick, the program waits, looks for the device every 10 seconds and starts when it is connected (**Stop** cancels). A scheduled recording that waits still ends at its scheduled time.
+- **Fixed:** the example under **Options > Recording > Run after each file is finished** could not work as shown, because `copy` is built into the command prompt; it now reads `cmd /c copy {path} "D:\Archive"`. A command that cannot start, or ends with an error, now shows a notification instead of only a line in the log.
+- When a device refuses **WASAPI exclusive mode**, the program records in shared mode as before, and now says so.
+
+The Live Transcript pack is the same as for 1.1.1 to 1.1.5: if you already have it, you do not need to download it again.
+
+Full list of changes: [release notes](https://github.com/hylhk23/VoiceRecorderPro/releases/tag/v1.1.6).
+
 ## What's new in 1.1.5
 
 - **Fixed:** **Control > Timed Recording**, then **Cancel**, showed "Something went wrong". The same mistake could also stop **Save Copy As**, **Extract Selection to File** (to another format) and **Join Files** after you answered their window. All four now work whether you choose OK or Cancel.

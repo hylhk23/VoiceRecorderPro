@@ -113,6 +113,8 @@ class Engine(QObject):
         # devices
         self._device_lost_at: float | None = None
         self._last_retry = 0.0
+        # 1.1.6: a recording waiting for its device (Options > Sound devices > If the device is missing, wait)
+        self._waiting: dict | None = None
         # transport hold
         self._hold_dir = 0
         self._hold_timer = QTimer(self)
@@ -291,10 +293,10 @@ class Engine(QObject):
             return
         mic_on, sys_on = self.sources()
         if mic_on and not rec.mic_open and self._device_lost_at is None:
-            dev = self.input_device()
+            dev = self._mic_device()
             if dev is None:
                 self._say("warning", "No input device", "The microphone was not found. Check Options > "
-                                                        "Sound Devices.")
+                                                        "Sound devices.")
                 self._untick_later("rec.src_mic")
             else:
                 try:
@@ -321,6 +323,90 @@ class Engine(QObject):
         except Exception:
             log.exception("device lookup failed")
             return None
+
+    WAIT_RETRY_S = 10.0     # how often a recording waiting for its device looks for it
+
+    def _wanted_input(self) -> str:
+        return self._overrides.get("device") or self.settings.get("dev.input") or ""
+
+    def _mic_device(self, quiet: bool = False) -> DeviceInfo | None:
+        """The device a new recording opens (1.1.6): the chosen device; if it is not connected and waiting is off,
+        the system default, with a notification. None when there is nothing to open (or when waiting is on)."""
+        dev = self.input_device()
+        if dev is not None:
+            return dev
+        wanted = self._wanted_input()
+        if not wanted or self.settings.get("dev.wait"):
+            return None
+        try:
+            dev = self.backend.find("input", self.settings.get("dev.host_api"), "")
+        except Exception:
+            log.exception("device lookup failed")
+            return None
+        if dev is not None:
+            log.warning("recording device %r not found; using the system default %r", wanted, dev.name)
+            if not quiet:
+                self._tell("device_default", "Recording device not found",
+                           f"{wanted} is not connected. Recording from the system default device, {dev.name}.", 1)
+        return dev
+
+    @property
+    def waiting_for(self) -> str | None:
+        """The device a recording is waiting for (\"\" = any recording device), or None."""
+        return None if self._waiting is None else self._waiting["name"]
+
+    def _begin_wait(self, append: str | None, vox: bool | None) -> None:
+        name = self._wanted_input()
+        self._waiting = {"name": name, "append": append, "vox": vox, "overrides": dict(self._overrides),
+                         "last": time.monotonic(), "then": None, "until": None}
+        what = name or "a recording device"
+        log.warning("waiting for %s before recording", what)
+        self._tell("device_wait", "Waiting for the recording device",
+                   f"{what} is not connected. Recording starts when it is connected; Stop cancels.", 1)
+        self.ticked.emit()
+
+    def cancel_wait(self, why: str = "") -> None:
+        if self._waiting is None:
+            return
+        log.info("stopped waiting for %r%s", self._waiting["name"], f" ({why})" if why else "")
+        self._waiting = None
+        self._overrides = {}
+        self.ticked.emit()
+
+    def _retry_wait(self) -> None:
+        w = self._waiting
+        if w is None:
+            return
+        if self.capturing:
+            self.cancel_wait("another recording started")
+            return
+        if w["until"] is not None and datetime.now() >= w["until"]:
+            what = w["name"] or "The recording device"
+            self.cancel_wait("its time is over")
+            self._tell("device_wait_end", "Scheduled recording missed",
+                       f"{what} was not connected before the scheduled end.", 1)
+            return
+        now = time.monotonic()
+        if now - w["last"] < self.WAIT_RETRY_S or self.state in PLAYBACK:
+            return
+        w["last"] = now
+        try:
+            self.backend.rescan()
+        except Exception:
+            log.debug("rescan failed", exc_info=True)
+        self._overrides = dict(w["overrides"])
+        if self.input_device() is None:
+            self._overrides = {}
+            return
+        self._waiting = None
+        if self._start_capture(w["append"], w["vox"]):
+            log.info("device %r connected; recording started", w["name"])
+            self._tell("device_wait_ok", "Recording started", f"{w['name'] or 'The recording device'} is "
+                                                              "connected. Recording started.", 1)
+            if w["then"] is not None:
+                w["then"]()
+        else:
+            self._overrides = {}
 
     def output_device(self) -> DeviceInfo | None:
         try:
@@ -414,6 +500,10 @@ class Engine(QObject):
             return
         if self.busy:
             return
+        if self._waiting is not None and st not in PLAYBACK:
+            self._waiting["last"] = 0.0          # Record while waiting: look for the device again now
+            self._retry_wait()
+            return
         if st in PLAYBACK:
             self._stop_playback()
         append = None
@@ -457,10 +547,13 @@ class Engine(QObject):
                 sys_on = False
         dev = None
         if mic_on:
-            dev = self.input_device()
+            dev = self._mic_device()
             if dev is None:
+                if self.settings.get("dev.wait"):
+                    self._begin_wait(append, vox)
+                    return False
                 self._say("error", "No input device",
-                          "The selected recording device was not found. Check Options > Sound Devices, or "
+                          "The selected recording device was not found. Check Options > Sound devices, or "
                           "untick Microphone to record computer audio only.")
                 return False
         self.player.close()          # release the file before the recorder writes to it
@@ -537,6 +630,9 @@ class Engine(QObject):
 
     def stop(self) -> None:
         st = self.state
+        if self._waiting is not None and st not in CAPTURE and st not in PLAYBACK:
+            self.cancel_wait("Stop pressed")      # while playing, Stop stops the playback first
+            return
         if st in CAPTURE:
             if not self._stopping:
                 self._stopping = True
@@ -562,8 +658,12 @@ class Engine(QObject):
                            "layout": o.get("layout", ""), "pattern": o.get("pattern", ""), "out": o.get("out")}
         self.close_file()
         if not self._start_capture(None):
-            self._overrides = {}
-            return False
+            if self._waiting is not None and o.get("duration"):
+                secs = float(o["duration"])
+                self._waiting["then"] = lambda: setattr(self, "_timed_end", time.monotonic() + secs)
+            elif self._waiting is None:
+                self._overrides = {}
+            return self._waiting is not None
         if o.get("duration"):
             self._timed_end = time.monotonic() + float(o["duration"])
         return True
@@ -615,14 +715,18 @@ class Engine(QObject):
         self._save_timer.start()
         self.recorder.set_threshold(float(value))
 
-    def monitor(self, on: bool) -> None:
+    def monitor(self, on: bool, quiet: bool = False) -> None:
+        """Open (on) or close the input to watch the meters. quiet: opened for an upcoming schedule, so a missing
+        device is not reported here (the schedule's own start reports it, or waits for it)."""
         self.monitoring = on
         if on and not self.recorder.input_open:
             mic_on, sys_on = self.sources()
             sys_on = sys_on and self.loopback_support()[0]
-            dev = self.input_device() if mic_on else None
+            dev = self._mic_device(quiet=quiet) if mic_on else None
             if mic_on and dev is None:
-                self._say("error", "No input device", "The selected recording device was not found.")
+                if not quiet:
+                    self._say("error", "No input device", "The selected recording device was not found. Check "
+                                                          "Options > Sound devices.")
                 self.monitoring = False
                 return
             cfg = RecConfig.from_settings(self.settings, self._source_label(dev, sys_on))
@@ -1299,10 +1403,17 @@ class Engine(QObject):
                 flags = 0x08000000 if winutil.IS_WINDOWS else 0     # CREATE_NO_WINDOW
                 args = cmd if winutil.IS_WINDOWS else shlex.split(cmd)
                 r = subprocess.run(args, capture_output=True, text=True, timeout=300, creationflags=flags,
-                                   shell=False)
+                                   shell=False, stdin=subprocess.DEVNULL)
                 log.info("after-command exit %s: %s %s", r.returncode, r.stdout[-500:], r.stderr[-500:])
+                if r.returncode:
+                    self.events.put(("info", f"The command run after {os.path.basename(path)} ended with error "
+                                             f"code {r.returncode}. Details are in the log."))
             except Exception as exc:
                 log.warning("after-command failed: %s", exc)
+                # 1.1.6: say so (it was only in the log). Commands built into the command prompt, such as copy,
+                # need "cmd /c" in front, because the command runs without a shell.
+                self.events.put(("info", f"The command run after {os.path.basename(path)} could not start "
+                                         f"({exc}). Commands such as copy need cmd /c in front."))
         threading.Thread(target=run, name="vrp-after-cmd", daemon=True).start()
 
     # ----------------------------------------------------------- 1 s checks
@@ -1346,6 +1457,8 @@ class Engine(QObject):
                 self._clip_since = None
         if self._device_lost_at is not None:
             self._retry_device()
+        if self._waiting is not None:
+            self._retry_wait()
         self._check_schedules()
         if now - self._last_sweep >= 600:
             self._sweep()
@@ -1431,7 +1544,7 @@ class Engine(QObject):
         # open the device 10 s early
         if not self.capturing and not self.recorder.input_open:
             if scheduler.upcoming(entries, now, 10):
-                self.monitor(True)
+                self.monitor(True, quiet=True)
                 self.monitoring = False      # opened for the schedule, not by the user
 
     def _start_schedule(self, d: scheduler.Due) -> None:
@@ -1442,13 +1555,21 @@ class Engine(QObject):
                            "name": e.name}
         self.close_file()            # a schedule always starts a new file
         if self._start_capture(None):
-            self._active_schedule = d
-            self._timed_end = time.monotonic() + max(1.0, (d.end - datetime.now()).total_seconds())
-            late = f" ({d.late_s / 60:.0f} min late)" if d.late_s > 30 else ""
-            log.info("schedule %s started%s", e.name, late)
-            self._tell("sched_start", "Scheduled recording", f"{e.name} started{late}.", 1)
+            self._schedule_started(d)
+        elif self._waiting is not None:
+            self._waiting["then"] = lambda: self._schedule_started(d)
+            self._waiting["until"] = d.end
         else:
             self._overrides = {}
+
+    def _schedule_started(self, d: scheduler.Due) -> None:
+        e = d.entry
+        self._active_schedule = d
+        self._timed_end = time.monotonic() + max(1.0, (d.end - datetime.now()).total_seconds())
+        late_s = max(d.late_s, (datetime.now() - d.start).total_seconds())
+        late = f" ({late_s / 60:.0f} min late)" if late_s > 30 else ""
+        log.info("schedule %s started%s", e.name, late)
+        self._tell("sched_start", "Scheduled recording", f"{e.name} started{late}.", 1)
 
     # ------------------------------------------------------------------ disk
     def _check_disk(self) -> None:
